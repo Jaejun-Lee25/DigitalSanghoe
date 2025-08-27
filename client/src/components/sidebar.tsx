@@ -21,6 +21,8 @@ export default function Sidebar() {
     { name: "질문/답변", slug: "qna", isActive: location === "/board/qna" },
     { name: "창업후기", slug: "startup-review", isActive: location === "/board/startup-review" },
     { name: "마케팅팁", slug: "marketing", isActive: location === "/board/marketing" },
+    { name: "AI 활용", slug: "ai-utilization", isActive: location === "/board/ai-utilization" },
+    { name: "디지털 전환", slug: "digital-transformation", isActive: location === "/board/digital-transformation" },
     { name: "세무/법무", slug: "legal", isActive: location === "/board/legal" },
     { name: "자유게시판", slug: "free", isActive: location === "/board/free" },
   ];
