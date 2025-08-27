@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
 import Landing from "@/pages/landing";
+import Preview from "@/pages/preview";
 import Home from "@/pages/home";
 import Board from "@/pages/board";
 import PostDetail from "@/pages/post-detail";
@@ -17,7 +18,10 @@ function Router() {
   return (
     <Switch>
       {isLoading || !isAuthenticated ? (
-        <Route path="/" component={Landing} />
+        <>
+          <Route path="/" component={Landing} />
+          <Route path="/preview" component={Preview} />
+        </>
       ) : (
         <>
           <Route path="/" component={Home} />

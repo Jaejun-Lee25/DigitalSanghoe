@@ -1,8 +1,11 @@
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MessageSquare, Users, TrendingUp, Shield } from "lucide-react";
 
 export default function Landing() {
+  const [, setLocation] = useLocation();
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
@@ -42,7 +45,7 @@ export default function Landing() {
             <Button 
               size="lg" 
               className="bg-primary text-primary-foreground hover:bg-primary/90"
-              onClick={() => window.location.href = '/api/login'}
+              onClick={() => setLocation("/preview")}
               data-testid="button-join-community"
             >
               커뮤니티 참여하기
@@ -50,6 +53,7 @@ export default function Landing() {
             <Button 
               size="lg" 
               variant="outline"
+              onClick={() => setLocation("/preview")}
               data-testid="button-learn-more"
             >
               더 알아보기
@@ -142,7 +146,7 @@ export default function Landing() {
           <Button 
             size="lg" 
             className="bg-primary text-primary-foreground hover:bg-primary/90"
-            onClick={() => window.location.href = '/api/login'}
+            onClick={() => setLocation("/preview")}
             data-testid="button-start-now"
           >
             지금 참여하기
