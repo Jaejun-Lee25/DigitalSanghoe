@@ -244,7 +244,18 @@ export default function Preview() {
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-4 border border-red-200 bg-red-50 rounded-lg hover:bg-red-100 transition-colors cursor-pointer">
+                  <div 
+                    className="p-4 border border-red-200 bg-red-50 rounded-lg hover:bg-red-100 transition-colors cursor-pointer"
+                    onClick={() => {
+                      // 실제 데이터에서 첫 번째 마케팅 게시글 찾기
+                      const marketingPost = posts.find((p: any) => p.category?.slug === 'marketing');
+                      if (marketingPost) {
+                        setLocation(`/preview/post/${marketingPost.id}`);
+                      } else {
+                        window.location.href = '/api/login';
+                      }
+                    }}
+                  >
                     <div className="flex items-center space-x-2 mb-2">
                       <Badge className="bg-red-500 text-white text-xs">HOT</Badge>
                       <Badge style={{ backgroundColor: '#f59e0b' }} className="text-white text-xs">마케팅팁</Badge>
@@ -259,7 +270,18 @@ export default function Preview() {
                     </div>
                   </div>
                   
-                  <div className="p-4 border border-orange-200 bg-orange-50 rounded-lg hover:bg-orange-100 transition-colors cursor-pointer">
+                  <div 
+                    className="p-4 border border-orange-200 bg-orange-50 rounded-lg hover:bg-orange-100 transition-colors cursor-pointer"
+                    onClick={() => {
+                      // 실제 데이터에서 첫 번째 정보 게시글 찾기
+                      const infoPost = posts.find((p: any) => p.category?.slug === 'information');
+                      if (infoPost) {
+                        setLocation(`/preview/post/${infoPost.id}`);
+                      } else {
+                        window.location.href = '/api/login';
+                      }
+                    }}
+                  >
                     <div className="flex items-center space-x-2 mb-2">
                       <Badge className="bg-orange-500 text-white text-xs">HOT</Badge>
                       <Badge style={{ backgroundColor: '#2563eb' }} className="text-white text-xs">정보</Badge>
@@ -274,7 +296,18 @@ export default function Preview() {
                     </div>
                   </div>
                   
-                  <div className="p-4 border border-yellow-200 bg-yellow-50 rounded-lg hover:bg-yellow-100 transition-colors cursor-pointer">
+                  <div 
+                    className="p-4 border border-yellow-200 bg-yellow-50 rounded-lg hover:bg-yellow-100 transition-colors cursor-pointer"
+                    onClick={() => {
+                      // 실제 데이터에서 첫 번째 질문/답변 게시글 찾기
+                      const qnaPost = posts.find((p: any) => p.category?.slug === 'qna');
+                      if (qnaPost) {
+                        setLocation(`/preview/post/${qnaPost.id}`);
+                      } else {
+                        window.location.href = '/api/login';
+                      }
+                    }}
+                  >
                     <div className="flex items-center space-x-2 mb-2">
                       <Badge className="bg-yellow-500 text-white text-xs">HOT</Badge>
                       <Badge style={{ backgroundColor: '#3b82f6' }} className="text-white text-xs">질문/답변</Badge>
@@ -289,7 +322,18 @@ export default function Preview() {
                     </div>
                   </div>
                   
-                  <div className="p-4 border border-green-200 bg-green-50 rounded-lg hover:bg-green-100 transition-colors cursor-pointer">
+                  <div 
+                    className="p-4 border border-green-200 bg-green-50 rounded-lg hover:bg-green-100 transition-colors cursor-pointer"
+                    onClick={() => {
+                      // 실제 데이터에서 첫 번째 창업후기 게시글 찾기
+                      const startupPost = posts.find((p: any) => p.category?.slug === 'startup-review');
+                      if (startupPost) {
+                        setLocation(`/preview/post/${startupPost.id}`);
+                      } else {
+                        window.location.href = '/api/login';
+                      }
+                    }}
+                  >
                     <div className="flex items-center space-x-2 mb-2">
                       <Badge className="bg-green-500 text-white text-xs">HOT</Badge>
                       <Badge style={{ backgroundColor: '#10b981' }} className="text-white text-xs">창업후기</Badge>
@@ -327,8 +371,9 @@ export default function Preview() {
                     {posts.map((post: any) => (
                       <div
                         key={post.id}
-                        className="border border-border rounded-lg p-4 hover:bg-accent transition-colors"
+                        className="border border-border rounded-lg p-4 hover:bg-accent transition-colors cursor-pointer"
                         data-testid={`preview-post-${post.id}`}
+                        onClick={() => setLocation(`/preview/post/${post.id}`)}
                       >
                         <div className="flex items-start justify-between mb-3">
                           <div className="flex items-center space-x-2">

@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
 import Landing from "@/pages/landing";
 import Preview from "@/pages/preview";
+import PreviewPost from "@/pages/preview-post";
 import Home from "@/pages/home";
 import Board from "@/pages/board";
 import PostDetail from "@/pages/post-detail";
@@ -21,6 +22,7 @@ function Router() {
         <>
           <Route path="/" component={Landing} />
           <Route path="/preview" component={Preview} />
+          <Route path="/preview/post/:postId" component={PreviewPost} />
         </>
       ) : (
         <>
