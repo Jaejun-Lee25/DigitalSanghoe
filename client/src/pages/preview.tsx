@@ -104,8 +104,9 @@ export default function Preview() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          {/* 카테고리 목록 */}
-          <div className="lg:col-span-1">
+          {/* 사이드바 */}
+          <div className="lg:col-span-1 space-y-6">
+            {/* 카테고리 목록 */}
             <Card>
               <CardHeader>
                 <CardTitle>게시판 카테고리</CardTitle>
@@ -144,10 +145,169 @@ export default function Preview() {
                 </div>
               </CardContent>
             </Card>
+
+            {/* 이달의 우수 사업자 랭킹 */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <TrendingUp className="w-5 h-5 text-primary" />
+                  <span>이달의 우수 사업자</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="flex items-center space-x-3 p-3 bg-gradient-to-r from-yellow-100 to-yellow-50 rounded-lg border border-yellow-200">
+                    <div className="w-8 h-8 bg-yellow-500 text-white rounded-full flex items-center justify-center font-bold text-sm">
+                      👑
+                    </div>
+                    <div className="flex-1">
+                      <div className="font-semibold text-foreground">김대표님</div>
+                      <div className="text-xs text-muted-foreground">패션테크 · 월매출 +847%</div>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center space-x-3 p-3 bg-gradient-to-r from-gray-100 to-gray-50 rounded-lg border border-gray-200">
+                    <div className="w-8 h-8 bg-gray-400 text-white rounded-full flex items-center justify-center font-bold text-sm">
+                      2
+                    </div>
+                    <div className="flex-1">
+                      <div className="font-semibold text-foreground">박실장님</div>
+                      <div className="text-xs text-muted-foreground">IT스타트업 · 월매출 +523%</div>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center space-x-3 p-3 bg-gradient-to-r from-orange-100 to-orange-50 rounded-lg border border-orange-200">
+                    <div className="w-8 h-8 bg-orange-400 text-white rounded-full flex items-center justify-center font-bold text-sm">
+                      3
+                    </div>
+                    <div className="flex-1">
+                      <div className="font-semibold text-foreground">이팀장님</div>
+                      <div className="text-xs text-muted-foreground">마케팅대행 · 월매출 +389%</div>
+                    </div>
+                  </div>
+                  
+                  <div className="text-center text-xs text-muted-foreground pt-2 border-t border-border">
+                    📊 매월 마지막 주 발표
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* 핫한 게시판 */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <span className="text-red-500">🔥</span>
+                  <span>지금 핫한 게시판</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between p-2 rounded hover:bg-accent transition-colors">
+                    <div className="flex items-center space-x-2">
+                      <span className="text-red-500">🔥</span>
+                      <span className="font-medium text-sm">마케팅팁</span>
+                    </div>
+                    <span className="text-xs text-muted-foreground">+156 today</span>
+                  </div>
+                  
+                  <div className="flex items-center justify-between p-2 rounded hover:bg-accent transition-colors">
+                    <div className="flex items-center space-x-2">
+                      <span className="text-orange-500">🔥</span>
+                      <span className="font-medium text-sm">창업후기</span>
+                    </div>
+                    <span className="text-xs text-muted-foreground">+98 today</span>
+                  </div>
+                  
+                  <div className="flex items-center justify-between p-2 rounded hover:bg-accent transition-colors">
+                    <div className="flex items-center space-x-2">
+                      <span className="text-yellow-500">🔥</span>
+                      <span className="font-medium text-sm">질문/답변</span>
+                    </div>
+                    <span className="text-xs text-muted-foreground">+73 today</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
 
-          {/* 최신 게시글 미리보기 */}
-          <div className="lg:col-span-3">
+          {/* 메인 콘텐츠 */}
+          <div className="lg:col-span-3 space-y-6">
+            {/* 실시간 HOT 게시글 */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <span className="text-red-500">🔥</span>
+                  <span>실시간 HOT 게시글</span>
+                  <Badge className="bg-red-500 text-white text-xs">LIVE</Badge>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="p-4 border border-red-200 bg-red-50 rounded-lg hover:bg-red-100 transition-colors cursor-pointer">
+                    <div className="flex items-center space-x-2 mb-2">
+                      <Badge className="bg-red-500 text-white text-xs">HOT</Badge>
+                      <Badge style={{ backgroundColor: '#f59e0b' }} className="text-white text-xs">마케팅팁</Badge>
+                    </div>
+                    <h3 className="font-semibold text-sm text-foreground mb-1">쿠팡 파트너스로 월 2천만원 수익내는 블로거의 비밀</h3>
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                      <span>박실장님</span>
+                      <div className="flex items-center space-x-2">
+                        <span>👀 5,847</span>
+                        <span>❤️ 312</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="p-4 border border-orange-200 bg-orange-50 rounded-lg hover:bg-orange-100 transition-colors cursor-pointer">
+                    <div className="flex items-center space-x-2 mb-2">
+                      <Badge className="bg-orange-500 text-white text-xs">HOT</Badge>
+                      <Badge style={{ backgroundColor: '#2563eb' }} className="text-white text-xs">정보</Badge>
+                    </div>
+                    <h3 className="font-semibold text-sm text-foreground mb-1">네이버페이 vs 카카오페이 vs 토스페이 비교분석</h3>
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                      <span>최대표님</span>
+                      <div className="flex items-center space-x-2">
+                        <span>👀 4,123</span>
+                        <span>❤️ 287</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="p-4 border border-yellow-200 bg-yellow-50 rounded-lg hover:bg-yellow-100 transition-colors cursor-pointer">
+                    <div className="flex items-center space-x-2 mb-2">
+                      <Badge className="bg-yellow-500 text-white text-xs">HOT</Badge>
+                      <Badge style={{ backgroundColor: '#3b82f6' }} className="text-white text-xs">질문/답변</Badge>
+                    </div>
+                    <h3 className="font-semibold text-sm text-foreground mb-1">배달앱 수수료 20% vs 자체 앱 개발 어떤게 유리할까요?</h3>
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                      <span>김대표님</span>
+                      <div className="flex items-center space-x-2">
+                        <span>👀 2,934</span>
+                        <span>❤️ 156</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="p-4 border border-green-200 bg-green-50 rounded-lg hover:bg-green-100 transition-colors cursor-pointer">
+                    <div className="flex items-center space-x-2 mb-2">
+                      <Badge className="bg-green-500 text-white text-xs">HOT</Badge>
+                      <Badge style={{ backgroundColor: '#10b981' }} className="text-white text-xs">창업후기</Badge>
+                    </div>
+                    <h3 className="font-semibold text-sm text-foreground mb-1">30대 직장인, 퇴사하고 1년만에 연매출 5억 달성</h3>
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                      <span>강이사님</span>
+                      <div className="flex items-center space-x-2">
+                        <span>👀 1,834</span>
+                        <span>❤️ 198</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* 최신 게시글 미리보기 */}
             <Card>
               <CardHeader>
                 <CardTitle>최신 게시글 미리보기</CardTitle>
