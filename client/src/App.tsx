@@ -21,7 +21,7 @@ function Router() {
 
   return (
     <Switch>
-      <Route path="/" component={isAuthenticated ? Home : Landing} />
+      <Route path="/" component={Home} />
       <Route path="/preview" component={Home} />
       <Route path="/board/:categorySlug?" component={Board} />
       <Route path="/post/:postId" component={PostDetail} />

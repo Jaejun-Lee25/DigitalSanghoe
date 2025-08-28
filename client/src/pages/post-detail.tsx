@@ -54,12 +54,9 @@ export default function PostDetail() {
       if (isUnauthorizedError(error)) {
         toast({
           title: "로그인이 필요합니다",
-          description: "로그인 후 댓글을 작성할 수 있습니다.",
+          description: "댓글 작성을 위해 로그인해주세요.",
           variant: "destructive",
         });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
         return;
       }
       toast({
@@ -82,12 +79,9 @@ export default function PostDetail() {
       if (isUnauthorizedError(error)) {
         toast({
           title: "로그인이 필요합니다",
-          description: "로그인 후 좋아요를 누를 수 있습니다.",
+          description: "좋아요를 위해 로그인해주세요.",
           variant: "destructive",
         });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
         return;
       }
       toast({
@@ -138,12 +132,9 @@ export default function PostDetail() {
       if (isUnauthorizedError(error)) {
         toast({
           title: "로그인이 필요합니다",
-          description: "다시 로그인하여 주세요.",
+          description: "신고를 위해 로그인해주세요.",
           variant: "destructive",
         });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
         return;
       }
       toast({

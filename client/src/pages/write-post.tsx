@@ -32,20 +32,8 @@ export default function WritePost() {
   const { user, isAuthenticated } = useAuth();
   const { toast } = useToast();
 
-  // Redirect if not authenticated
-  useEffect(() => {
-    if (!isAuthenticated) {
-      toast({
-        title: "로그인이 필요합니다",
-        description: "글 작성을 위해 로그인해주세요.",
-        variant: "destructive",
-      });
-      setTimeout(() => {
-        window.location.href = "/api/login";
-      }, 500);
-      return;
-    }
-  }, [isAuthenticated, toast]);
+  // 로그인 상태 확인 (강제 리디렉션 없음)
+  const showLoginPrompt = !isAuthenticated;
 
   const { data: categories = [] } = useQuery<Array<{ id: string; name: string; slug: string }>>({
     queryKey: ["/api/categories"],
@@ -97,12 +85,9 @@ export default function WritePost() {
       if (isUnauthorizedError(error)) {
         toast({
           title: "로그인이 필요합니다",
-          description: "로그인 후 게시글을 작성할 수 있습니다.",
+          description: "게시글 작성을 위해 로그인해주세요.",
           variant: "destructive",
         });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
         return;
       }
       toast({
@@ -117,9 +102,7 @@ export default function WritePost() {
     mutation.mutate(data);
   };
 
-  if (!isAuthenticated) {
-    return null;
-  }
+  // 인증되지 않은 사용자에게도 페이지 표시
 
   return (
     <div className="min-h-screen bg-background">

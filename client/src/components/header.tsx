@@ -136,7 +136,7 @@ export default function Header() {
                   로그인
                 </Button>
                 <Button
-                  onClick={() => window.location.href = '/api/login'}
+                  onClick={() => window.open('/api/login', '_blank')}
                   className="bg-primary text-primary-foreground hover:bg-primary/90"
                   data-testid="button-signup"
                 >
