@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Menu, PenTool } from "lucide-react";
+import { Search, Menu, PenTool, User, MessageCircle, Hash } from "lucide-react";
 
 export default function Header() {
   const [, setLocation] = useLocation();
@@ -93,6 +93,30 @@ export default function Header() {
                 >
                   <PenTool className="w-4 h-4 mr-2" />
                   글쓰기
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => setLocation("/messages")}
+                  data-testid="button-messages"
+                >
+                  <MessageCircle className="w-4 h-4 mr-2" />
+                  메시지
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => setLocation("/chat")}
+                  data-testid="button-chat"
+                >
+                  <Hash className="w-4 h-4 mr-2" />
+                  채팅
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => setLocation(`/profile/${user?.id}`)}
+                  data-testid="button-profile"
+                >
+                  <User className="w-4 h-4 mr-2" />
+                  프로필
                 </Button>
                 <Button
                   variant="outline"

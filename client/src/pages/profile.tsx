@@ -29,31 +29,9 @@ export default function Profile() {
   const { user: currentUser, isAuthenticated } = useAuth();
   const isOwnProfile = currentUser && currentUser.id === userId;
 
-  // Mock user profile data - 실제로는 API에서 가져올 데이터
   const { data: profileUser, isLoading } = useQuery({
     queryKey: ["/api/users", userId],
     enabled: !!userId,
-    // Mock data for now
-    queryFn: () => Promise.resolve({
-      id: userId,
-      firstName: "김대표",
-      lastName: "",
-      email: "ceo@company.com",
-      profileImageUrl: null,
-      joinDate: "2024-01-15T00:00:00.000Z",
-      activityScore: 87.3,
-      level: "사업가",
-      postCount: 42,
-      commentCount: 156,
-      likeCount: 89,
-      reputation: 920,
-      recentActivities: [
-        { type: "post", title: "스타트업 초기 자금 조달 경험담", date: "2024-01-20", likes: 15 },
-        { type: "comment", title: "세무 관련 질문에 답변", date: "2024-01-19", likes: 3 },
-        { type: "like", title: "마케팅 전략 게시글에 좋아요", date: "2024-01-18", likes: 0 }
-      ],
-      badges: ["신뢰받는 멘토", "활발한 참여자", "도움주는 대표님"]
-    })
   });
 
   // 활동 온도 계산 (당근마켓 스타일)

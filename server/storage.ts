@@ -5,6 +5,7 @@ import {
   comments,
   postLikes,
   postReports,
+  privateMessages,
   type User,
   type UpsertUser,
   type Category,
@@ -15,6 +16,8 @@ import {
   type InsertComment,
   type PostReport,
   type InsertPostReport,
+  type PrivateMessage,
+  type InsertPrivateMessage,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, sql, and, or, ilike } from "drizzle-orm";
@@ -47,6 +50,14 @@ export interface IStorage {
   
   // Report operations
   createPostReport(report: InsertPostReport): Promise<PostReport>;
+  
+  // User profile operations
+  getUserProfile(userId: string): Promise<any>;
+  updateUserActivityScore(userId: string, action: string): Promise<void>;
+  
+  // Message operations
+  getUserMessages(userId: string): Promise<any[]>;
+  sendMessage(messageData: InsertPrivateMessage): Promise<PrivateMessage>;
   
   // Stats
   getStats(): Promise<{ totalUsers: number; todayVisits: number; newPosts: number }>;
@@ -307,6 +318,113 @@ export class DatabaseStorage implements IStorage {
       .values(reportData)
       .returning();
     return report;
+  }
+
+  // User profile operations
+  async getUserProfile(userId: string): Promise<any> {
+    const user = await this.getUser(userId);
+    if (!user) return null;
+
+    const [postCount] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(posts)
+      .where(eq(posts.authorId, userId));
+
+    const [commentCount] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(comments)
+      .where(eq(comments.authorId, userId));
+
+    const [likeCount] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(postLikes)
+      .leftJoin(posts, eq(postLikes.postId, posts.id))
+      .where(eq(posts.authorId, userId));
+
+    // 활동 점수 계산 (당근마켓 스타일)
+    const baseScore = 36.5;
+    const postScore = (postCount?.count || 0) * 2;
+    const commentScore = (commentCount?.count || 0) * 0.5;
+    const likeScore = (likeCount?.count || 0) * 0.3;
+    const activityScore = Math.min(100, baseScore + postScore + commentScore + likeScore);
+
+    return {
+      ...user,
+      activityScore: Math.round(activityScore * 10) / 10,
+      level: activityScore >= 90 ? "전문가" : 
+             activityScore >= 80 ? "활발한 사업가" : 
+             activityScore >= 70 ? "사업가" : 
+             activityScore >= 60 ? "신규 사업가" : "새내기",
+      postCount: postCount?.count || 0,
+      commentCount: commentCount?.count || 0,
+      likeCount: likeCount?.count || 0,
+      reputation: Math.floor(activityScore * 10),
+      badges: this.calculateBadges(postCount?.count || 0, commentCount?.count || 0, likeCount?.count || 0),
+      recentActivities: await this.getUserRecentActivities(userId)
+    };
+  }
+
+  async updateUserActivityScore(userId: string, action: string): Promise<void> {
+    // 활동 기록을 activityHistory 테이블에 저장할 수 있음
+    // 현재는 실시간 계산으로 처리
+  }
+
+  private calculateBadges(posts: number, comments: number, likes: number): string[] {
+    const badges = [];
+    if (posts >= 20) badges.push("활발한 작성자");
+    if (comments >= 50) badges.push("댓글 전문가");
+    if (likes >= 30) badges.push("인기있는 멤버");
+    if (posts >= 10 && comments >= 20) badges.push("커뮤니티 기여자");
+    return badges;
+  }
+
+  private async getUserRecentActivities(userId: string): Promise<any[]> {
+    const recentPosts = await db
+      .select({
+        type: sql`'post'`,
+        title: posts.title,
+        date: posts.createdAt,
+        likes: posts.likeCount
+      })
+      .from(posts)
+      .where(eq(posts.authorId, userId))
+      .orderBy(desc(posts.createdAt))
+      .limit(3);
+
+    const recentComments = await db
+      .select({
+        type: sql`'comment'`,
+        title: sql`'댓글 작성'`,
+        date: comments.createdAt,
+        likes: sql`0`
+      })
+      .from(comments)
+      .where(eq(comments.authorId, userId))
+      .orderBy(desc(comments.createdAt))
+      .limit(2);
+
+    return [...recentPosts, ...recentComments]
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+      .slice(0, 5);
+  }
+
+  // Message operations
+  async getUserMessages(userId: string): Promise<any[]> {
+    const messages = await db
+      .select()
+      .from(privateMessages)
+      .where(or(eq(privateMessages.senderId, userId), eq(privateMessages.receiverId, userId)))
+      .orderBy(desc(privateMessages.createdAt));
+    
+    return messages;
+  }
+
+  async sendMessage(messageData: InsertPrivateMessage): Promise<PrivateMessage> {
+    const [message] = await db
+      .insert(privateMessages)
+      .values(messageData)
+      .returning();
+    return message;
   }
   
   // Stats

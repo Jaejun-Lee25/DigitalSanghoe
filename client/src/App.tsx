@@ -12,6 +12,8 @@ import Board from "@/pages/board";
 import PostDetail from "@/pages/post-detail";
 import WritePost from "@/pages/write-post";
 import Profile from "@/pages/profile";
+import Messages from "@/pages/messages";
+import Chat from "@/pages/chat";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -32,6 +34,8 @@ function Router() {
           <Route path="/post/:postId" component={PostDetail} />
           <Route path="/write" component={WritePost} />
           <Route path="/profile/:userId" component={Profile} />
+          <Route path="/messages" component={Messages} />
+          <Route path="/chat/:roomId?" component={Chat} />
         </>
       )}
       <Route component={NotFound} />
