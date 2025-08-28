@@ -20,10 +20,23 @@ import Auth from "@/pages/auth";
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
 
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">로딩 중...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <Switch>
-      <Route path="/" component={Home} />
-      <Route path="/preview" component={Home} />
+      <Route path="/" component={isAuthenticated ? Home : Landing} />
+      <Route path="/home" component={Home} />
+      <Route path="/preview" component={Preview} />
+      <Route path="/preview-post/:postId" component={PreviewPost} />
       <Route path="/board/:categorySlug?" component={Board} />
       <Route path="/post/:postId" component={PostDetail} />
       <Route path="/write" component={WritePost} />

@@ -19,13 +19,13 @@ export default function Landing() {
             <div className="flex items-center space-x-3">
               <Button 
                 variant="outline"
-                onClick={() => window.location.href = '/api/login'}
+                onClick={() => setLocation('/auth')}
                 data-testid="button-login"
               >
                 로그인
               </Button>
               <Button 
-                onClick={() => window.location.href = '/api/login'}
+                onClick={() => setLocation('/auth')}
                 className="bg-primary text-primary-foreground hover:bg-primary/90"
                 data-testid="button-signup"
               >
@@ -52,7 +52,7 @@ export default function Landing() {
             <Button 
               size="lg" 
               className="bg-primary text-primary-foreground hover:bg-primary/90"
-              onClick={() => window.location.href = '/api/login'}
+              onClick={() => setLocation('/auth')}
               data-testid="button-join-community"
             >
               지금 회원가입하기
@@ -206,7 +206,7 @@ export default function Landing() {
           <Button 
             size="lg" 
             className="bg-primary text-primary-foreground hover:bg-primary/90"
-            onClick={() => window.location.href = '/api/login'}
+            onClick={() => setLocation('/auth')}
             data-testid="button-start-now"
           >
             무료로 회원가입하기
