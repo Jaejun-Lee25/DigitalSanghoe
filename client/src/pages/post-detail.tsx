@@ -11,7 +11,9 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, Eye, MessageSquare, Heart, Edit, Trash2 } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ArrowLeft, Eye, MessageSquare, Heart, Edit, Trash2, Flag } from "lucide-react";
 import { useState } from "react";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
@@ -22,6 +24,9 @@ export default function PostDetail() {
   const { user, isAuthenticated } = useAuth();
   const { toast } = useToast();
   const [comment, setComment] = useState("");
+  const [reportReason, setReportReason] = useState("");
+  const [reportDescription, setReportDescription] = useState("");
+  const [isReportDialogOpen, setIsReportDialogOpen] = useState(false);
 
   const { data: post, isLoading } = useQuery<any>({
     queryKey: ["/api/posts", postId],
@@ -108,6 +113,42 @@ export default function PostDetail() {
       toast({
         title: "삭제 실패",
         description: "게시글 삭제 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const reportMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", `/api/posts/${postId}/report`, {
+        reason: reportReason,
+        description: reportDescription
+      });
+    },
+    onSuccess: () => {
+      setIsReportDialogOpen(false);
+      setReportReason("");
+      setReportDescription("");
+      toast({
+        title: "신고가 접수되었습니다",
+        description: "관리자가 검토 후 조치하겠습니다.",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "로그인이 필요합니다",
+          description: "다시 로그인하여 주세요.",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "신고 접수에 실패했습니다",
+        description: "다시 시도해 주세요.",
         variant: "destructive",
       });
     },
@@ -257,6 +298,68 @@ export default function PostDetail() {
                     <Heart className={`w-4 h-4 ${isLiked ? "fill-current" : ""}`} />
                     <span>좋아요 {post.likeCount}</span>
                   </Button>
+                  
+                  {isAuthenticated && !isAuthor && (
+                    <Dialog open={isReportDialogOpen} onOpenChange={setIsReportDialogOpen}>
+                      <DialogTrigger asChild>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          data-testid="button-report-post"
+                        >
+                          <Flag className="w-4 h-4 mr-1" />
+                          신고
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>게시글 신고</DialogTitle>
+                          <DialogDescription>
+                            부적절한 게시글을 신고해 주세요. 신고 내용은 관리자가 검토합니다.
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="space-y-4">
+                          <div className="space-y-2">
+                            <label className="text-sm font-medium">신고 사유</label>
+                            <Select value={reportReason} onValueChange={setReportReason}>
+                              <SelectTrigger>
+                                <SelectValue placeholder="신고 사유를 선택해주세요" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="spam">스팸/도배</SelectItem>
+                                <SelectItem value="inappropriate">부적절한 내용</SelectItem>
+                                <SelectItem value="hate">혐오 발언</SelectItem>
+                                <SelectItem value="copyright">저작권 침해</SelectItem>
+                                <SelectItem value="personal_info">개인정보 노출</SelectItem>
+                                <SelectItem value="other">기타</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div className="space-y-2">
+                            <label className="text-sm font-medium">신고 내용</label>
+                            <Textarea
+                              placeholder="신고하는 이유를 자세히 설명해 주세요..."
+                              value={reportDescription}
+                              onChange={(e) => setReportDescription(e.target.value)}
+                              data-testid="textarea-report-description"
+                            />
+                          </div>
+                          <div className="flex justify-end space-x-2">
+                            <Button variant="outline" onClick={() => setIsReportDialogOpen(false)}>
+                              취소
+                            </Button>
+                            <Button
+                              onClick={() => reportMutation.mutate()}
+                              disabled={!reportReason || !reportDescription.trim() || reportMutation.isPending}
+                              data-testid="button-submit-report"
+                            >
+                              신고 접수
+                            </Button>
+                          </div>
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+                  )}
                 </div>
               </CardContent>
             </Card>

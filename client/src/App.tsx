@@ -11,6 +11,7 @@ import Home from "@/pages/home";
 import Board from "@/pages/board";
 import PostDetail from "@/pages/post-detail";
 import WritePost from "@/pages/write-post";
+import Profile from "@/pages/profile";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -30,6 +31,7 @@ function Router() {
           <Route path="/board/:categorySlug?" component={Board} />
           <Route path="/post/:postId" component={PostDetail} />
           <Route path="/write" component={WritePost} />
+          <Route path="/profile/:userId" component={Profile} />
         </>
       )}
       <Route component={NotFound} />

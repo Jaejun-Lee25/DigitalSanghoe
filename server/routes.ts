@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertPostSchema, insertCommentSchema, insertCategorySchema } from "@shared/schema";
+import { insertPostSchema, insertCommentSchema, insertCategorySchema, insertPostReportSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -182,6 +182,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching user likes:", error);
       res.status(500).json({ message: "Failed to fetch user likes" });
+    }
+  });
+
+  // Report routes
+  app.post('/api/posts/:id/report', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const reportData = insertPostReportSchema.parse({
+        ...req.body,
+        postId: req.params.id,
+        reporterId: userId
+      });
+      
+      const report = await storage.createPostReport(reportData);
+      res.json(report);
+    } catch (error) {
+      console.error("Error creating report:", error);
+      res.status(500).json({ message: "Failed to create report" });
     }
   });
 

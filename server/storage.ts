@@ -4,6 +4,7 @@ import {
   posts,
   comments,
   postLikes,
+  postReports,
   type User,
   type UpsertUser,
   type Category,
@@ -12,6 +13,8 @@ import {
   type InsertPost,
   type Comment,
   type InsertComment,
+  type PostReport,
+  type InsertPostReport,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, sql, and, or, ilike } from "drizzle-orm";
@@ -41,6 +44,9 @@ export interface IStorage {
   // Like operations
   toggleLike(postId: string, userId: string): Promise<boolean>;
   getUserLikes(userId: string): Promise<string[]>;
+  
+  // Report operations
+  createPostReport(report: InsertPostReport): Promise<PostReport>;
   
   // Stats
   getStats(): Promise<{ totalUsers: number; todayVisits: number; newPosts: number }>;
@@ -292,6 +298,15 @@ export class DatabaseStorage implements IStorage {
       .where(eq(postLikes.userId, userId));
     
     return likes.map(like => like.postId!);
+  }
+
+  // Report operations
+  async createPostReport(reportData: InsertPostReport): Promise<PostReport> {
+    const [report] = await db
+      .insert(postReports)
+      .values(reportData)
+      .returning();
+    return report;
   }
   
   // Stats
