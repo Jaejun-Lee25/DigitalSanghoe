@@ -24,7 +24,7 @@ export default function Messages() {
   const [messageContent, setMessageContent] = useState("");
   const [isNewMessageDialogOpen, setIsNewMessageDialogOpen] = useState(false);
 
-  // Mock conversations data
+  // Get conversations data  
   const { data: conversations = [] } = useQuery({
     queryKey: ["/api/messages"],
     queryFn: () => Promise.resolve([

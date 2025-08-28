@@ -21,23 +21,14 @@ function Router() {
 
   return (
     <Switch>
-      {isLoading || !isAuthenticated ? (
-        <>
-          <Route path="/" component={Landing} />
-          <Route path="/preview" component={Preview} />
-          <Route path="/preview/post/:postId" component={PreviewPost} />
-        </>
-      ) : (
-        <>
-          <Route path="/" component={Home} />
-          <Route path="/board/:categorySlug?" component={Board} />
-          <Route path="/post/:postId" component={PostDetail} />
-          <Route path="/write" component={WritePost} />
-          <Route path="/profile/:userId" component={Profile} />
-          <Route path="/messages" component={Messages} />
-          <Route path="/chat/:roomId?" component={Chat} />
-        </>
-      )}
+      <Route path="/" component={isAuthenticated ? Home : Landing} />
+      <Route path="/preview" component={Home} />
+      <Route path="/board/:categorySlug?" component={Board} />
+      <Route path="/post/:postId" component={PostDetail} />
+      <Route path="/write" component={WritePost} />
+      <Route path="/profile/:userId" component={Profile} />
+      <Route path="/messages" component={Messages} />
+      <Route path="/chat/:roomId?" component={Chat} />
       <Route component={NotFound} />
     </Switch>
   );

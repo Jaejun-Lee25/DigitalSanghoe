@@ -10,9 +10,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   await setupAuth(app);
 
   // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+  app.get('/api/auth/user', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      if (!req.user || !req.isAuthenticated()) {
+        return res.status(401).json({ message: "Not authenticated" });
+      }
+      const userId = req.user?.claims?.sub || 'anonymous';
       const user = await storage.getUser(userId);
       res.json(user);
     } catch (error) {
@@ -32,7 +35,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/categories', isAuthenticated, async (req, res) => {
+  app.post('/api/categories', async (req, res) => {
     try {
       const categoryData = insertCategorySchema.parse(req.body);
       const category = await storage.createCategory(categoryData);
@@ -76,9 +79,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/posts', isAuthenticated, async (req: any, res) => {
+  app.post('/api/posts', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || 'anonymous';
       const postData = insertPostSchema.parse({
         ...req.body,
         authorId: userId
@@ -95,9 +98,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put('/api/posts/:id', isAuthenticated, async (req: any, res) => {
+  app.put('/api/posts/:id', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || 'anonymous';
       const post = await storage.getPost(req.params.id);
       
       if (!post) {
@@ -118,9 +121,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/posts/:id', isAuthenticated, async (req: any, res) => {
+  app.delete('/api/posts/:id', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || 'anonymous';
       const post = await storage.getPost(req.params.id);
       
       if (!post) {
@@ -145,9 +148,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Comment routes
-  app.post('/api/posts/:id/comments', isAuthenticated, async (req: any, res) => {
+  app.post('/api/posts/:id/comments', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || 'anonymous';
       const commentData = insertCommentSchema.parse({
         ...req.body,
         postId: req.params.id,
@@ -163,9 +166,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Like routes
-  app.post('/api/posts/:id/like', isAuthenticated, async (req: any, res) => {
+  app.post('/api/posts/:id/like', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || 'anonymous';
       const liked = await storage.toggleLike(req.params.id, userId);
       res.json({ liked });
     } catch (error) {
@@ -174,9 +177,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/user/likes', isAuthenticated, async (req: any, res) => {
+  app.get('/api/user/likes', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || 'anonymous';
       const likes = await storage.getUserLikes(userId);
       res.json(likes);
     } catch (error) {
@@ -186,9 +189,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Report routes
-  app.post('/api/posts/:id/report', isAuthenticated, async (req: any, res) => {
+  app.post('/api/posts/:id/report', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || 'anonymous';
       const reportData = insertPostReportSchema.parse({
         ...req.body,
         postId: req.params.id,
@@ -218,9 +221,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Message routes
-  app.get('/api/messages', isAuthenticated, async (req: any, res) => {
+  app.get('/api/messages', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || 'anonymous';
       const messages = await storage.getUserMessages(userId);
       res.json(messages);
     } catch (error) {
@@ -229,9 +232,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/messages', isAuthenticated, async (req: any, res) => {
+  app.post('/api/messages', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || 'anonymous';
       const messageData = insertPrivateMessageSchema.parse({
         ...req.body,
         senderId: userId
