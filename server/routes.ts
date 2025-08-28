@@ -2,22 +2,120 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { requireAuth as requireAuthCustom, getCurrentUser, hashPassword, validatePassword } from "./auth";
 import { insertPostSchema, insertCommentSchema, insertCategorySchema, insertPostReportSchema, insertPrivateMessageSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Auth middleware
+  // Setup Replit Auth (keep for existing users)
   await setupAuth(app);
+  
+  // Apply getCurrentUser middleware globally
+  app.use(getCurrentUser);
 
-  // Auth routes
+  // Custom Auth Routes
+  const registerSchema = z.object({
+    email: z.string().email(),
+    password: z.string().min(6),
+    firstName: z.string().min(1),
+    lastName: z.string().optional(),
+    nickname: z.string().min(2),
+    phone: z.string().optional(),
+  });
+
+  const loginSchema = z.object({
+    email: z.string().email(),
+    password: z.string().min(1),
+  });
+
+  app.post('/api/auth/register', async (req, res) => {
+    try {
+      const userData = registerSchema.parse(req.body);
+      
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(userData.email);
+      if (existingUser) {
+        return res.status(400).json({ error: "User already exists" });
+      }
+
+      // Create new user
+      const hashedPassword = hashPassword(userData.password);
+      const newUser = await storage.createUser({
+        ...userData,
+        password: hashedPassword,
+      });
+
+      // Set session
+      req.session!.userId = newUser.id;
+      
+      // Don't send password back
+      const { password, ...userWithoutPassword } = newUser;
+      res.json(userWithoutPassword);
+    } catch (error) {
+      console.error("Registration error:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors[0].message });
+      }
+      res.status(500).json({ error: "Registration failed" });
+    }
+  });
+
+  app.post('/api/auth/login', async (req, res) => {
+    try {
+      const { email, password } = loginSchema.parse(req.body);
+      
+      const user = await storage.validateUser(email, password);
+      if (!user) {
+        return res.status(401).json({ error: "Invalid email or password" });
+      }
+
+      // Set session
+      req.session!.userId = user.id;
+      
+      // Don't send password back
+      const { password: _, ...userWithoutPassword } = user;
+      res.json(userWithoutPassword);
+    } catch (error) {
+      console.error("Login error:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors[0].message });
+      }
+      res.status(500).json({ error: "Login failed" });
+    }
+  });
+
+  app.post('/api/auth/logout', (req, res) => {
+    req.session?.destroy((err) => {
+      if (err) {
+        return res.status(500).json({ error: "Logout failed" });
+      }
+      res.clearCookie('connect.sid');
+      res.json({ message: "Logged out successfully" });
+    });
+  });
+
+  // Auth routes (support both Replit and custom auth)
   app.get('/api/auth/user', async (req: any, res) => {
     try {
-      if (!req.user || !req.isAuthenticated()) {
+      let user = null;
+      
+      // Try custom auth first (session-based)
+      if (req.session?.userId) {
+        user = await storage.getUser(req.session.userId);
+      }
+      // Fallback to Replit auth for existing users
+      else if (req.user && req.isAuthenticated()) {
+        const userId = req.user?.claims?.sub || 'anonymous';
+        user = await storage.getUser(userId);
+      }
+      
+      if (!user) {
         return res.status(401).json({ message: "Not authenticated" });
       }
-      const userId = req.user?.claims?.sub || 'anonymous';
-      const user = await storage.getUser(userId);
-      res.json(user);
+      
+      // Don't send password back
+      const { password, ...userWithoutPassword } = user;
+      res.json(userWithoutPassword);
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });

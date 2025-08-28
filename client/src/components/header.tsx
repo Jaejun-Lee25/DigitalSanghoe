@@ -120,7 +120,7 @@ export default function Header() {
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() => window.location.href = '/api/logout'}
+                  onClick={() => window.location.href = '/api/auth/logout'}
                   data-testid="button-logout"
                 >
                   로그아웃
@@ -130,13 +130,13 @@ export default function Header() {
               <div className="flex items-center space-x-3">
                 <Button
                   variant="outline"
-                  onClick={() => window.location.href = '/api/login'}
+                  onClick={() => setLocation('/auth')}
                   data-testid="button-login"
                 >
                   로그인
                 </Button>
                 <Button
-                  onClick={() => window.open('/api/login', '_blank')}
+                  onClick={() => setLocation('/auth')}
                   className="bg-primary text-primary-foreground hover:bg-primary/90"
                   data-testid="button-signup"
                 >

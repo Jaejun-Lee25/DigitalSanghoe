@@ -15,6 +15,7 @@ import Profile from "@/pages/profile";
 import Messages from "@/pages/messages";
 import Chat from "@/pages/chat";
 import NotFound from "@/pages/not-found";
+import Auth from "@/pages/auth";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -29,6 +30,7 @@ function Router() {
       <Route path="/profile/:userId" component={Profile} />
       <Route path="/messages" component={Messages} />
       <Route path="/chat/:roomId?" component={Chat} />
+      <Route path="/auth" component={Auth} />
       <Route component={NotFound} />
     </Switch>
   );

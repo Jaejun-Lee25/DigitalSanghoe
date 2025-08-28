@@ -25,7 +25,10 @@ import { eq, desc, sql, and, or, ilike } from "drizzle-orm";
 export interface IStorage {
   // User operations (mandatory for Replit Auth)
   getUser(id: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
+  createUser(user: UpsertUser & { password: string }): Promise<User>;
+  validateUser(email: string, password: string): Promise<User | null>;
   
   // Category operations
   getCategories(): Promise<Category[]>;
@@ -70,6 +73,11 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user;
+  }
+
   async upsertUser(userData: UpsertUser): Promise<User> {
     const [user] = await db
       .insert(users)
@@ -83,6 +91,23 @@ export class DatabaseStorage implements IStorage {
       })
       .returning();
     return user;
+  }
+
+  async createUser(userData: UpsertUser & { password: string }): Promise<User> {
+    const [user] = await db.insert(users).values(userData).returning();
+    return user;
+  }
+
+  async validateUser(email: string, password: string): Promise<User | null> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    if (!user) return null;
+    
+    // 여기서는 간단한 비교를 위해 평문으로 저장
+    // 실제로는 bcrypt 등을 사용해야 함
+    if (user.password === password) {
+      return user;
+    }
+    return null;
   }
   
   // Category operations
@@ -404,7 +429,7 @@ export class DatabaseStorage implements IStorage {
       .limit(2);
 
     return [...recentPosts, ...recentComments]
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+      .sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime())
       .slice(0, 5);
   }
 
