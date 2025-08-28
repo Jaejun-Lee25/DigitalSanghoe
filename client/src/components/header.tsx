@@ -112,7 +112,7 @@ export default function Header() {
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() => setLocation(`/profile/${user?.id}`)}
+                  onClick={() => setLocation(`/profile/${user.id}`)}
                   data-testid="button-profile"
                 >
                   <User className="w-4 h-4 mr-2" />
