@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
 import { 
-  User, 
+  User as UserIcon, 
   Calendar, 
   MessageCircle, 
   Heart, 
@@ -21,6 +21,7 @@ import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/hooks/useAuth";
+import type { User } from "../../../shared/schema";
 import Header from "@/components/header";
 import Sidebar from "@/components/sidebar";
 
@@ -29,7 +30,16 @@ export default function Profile() {
   const { user: currentUser, isAuthenticated } = useAuth();
   const isOwnProfile = currentUser && currentUser.id === userId;
 
-  const { data: profileUser, isLoading } = useQuery({
+  const { data: profileUser, isLoading } = useQuery<User & {
+    level?: string;
+    joinDate?: string;
+    postCount?: number;
+    commentCount?: number;
+    likeCount?: number;
+    reputation?: number;
+    badges?: string[];
+    recentActivities?: any[];
+  }>({
     queryKey: ["/api/users", userId],
     enabled: !!userId,
   });
@@ -96,16 +106,16 @@ export default function Profile() {
             <CardContent className="p-6">
               <div className="flex items-start space-x-6">
                 <Avatar className="w-20 h-20">
-                  <AvatarImage src={profileUser.profileImageUrl || undefined} />
+                  <AvatarImage src={profileUser?.profileImageUrl || undefined} />
                   <AvatarFallback className="text-2xl">
-                    {profileUser.firstName?.[0] || "대"}
+                    {profileUser?.firstName?.[0] || "대"}
                   </AvatarFallback>
                 </Avatar>
                 
                 <div className="flex-1">
                   <div className="flex items-center justify-between mb-2">
                     <h1 className="text-2xl font-bold" data-testid="text-profile-name">
-                      {profileUser.firstName || "대표님"}
+                      {profileUser?.firstName || "대표님"}
                     </h1>
                     {isOwnProfile && (
                       <Button variant="outline" size="sm">
@@ -116,10 +126,10 @@ export default function Profile() {
                   </div>
                   
                   <div className="flex items-center space-x-4 mb-4">
-                    <Badge variant="secondary">{profileUser.level}</Badge>
+                    <Badge variant="secondary">{profileUser?.level || "일반 회원"}</Badge>
                     <div className="flex items-center text-sm text-muted-foreground">
                       <Calendar className="w-4 h-4 mr-1" />
-                      {format(new Date(profileUser.joinDate), "yyyy년 MM월 가입", { locale: ko })}
+                      {format(new Date(profileUser?.joinDate || profileUser?.createdAt || new Date()), "yyyy년 MM월 가입", { locale: ko })}
                     </div>
                   </div>
 
@@ -127,19 +137,19 @@ export default function Profile() {
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-medium">커뮤니티 활동 온도</span>
-                      <span className={`text-lg font-bold ${getTemperatureColor(profileUser.activityScore)}`}>
-                        {profileUser.activityScore}°C
+                      <span className={`text-lg font-bold ${getTemperatureColor(profileUser?.activityScore || 36.5)}`}>
+                        {(profileUser?.activityScore || 36.5)}°C
                       </span>
                     </div>
                     <Progress 
-                      value={profileUser.activityScore} 
+                      value={profileUser?.activityScore || 36.5} 
                       className="h-2"
                       data-testid="progress-activity-score"
                     />
                     <div className="flex justify-between text-xs text-muted-foreground">
                       <span>0°C</span>
-                      <span className={getTemperatureColor(profileUser.activityScore)}>
-                        {getTemperatureLabel(profileUser.activityScore)}
+                      <span className={getTemperatureColor(profileUser?.activityScore || 36.5)}>
+                        {getTemperatureLabel(profileUser?.activityScore || 36.5)}
                       </span>
                       <span>100°C</span>
                     </div>
@@ -153,32 +163,32 @@ export default function Profile() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
             <Card>
               <CardContent className="p-4 text-center">
-                <div className="text-2xl font-bold text-blue-600">{profileUser.postCount}</div>
+                <div className="text-2xl font-bold text-blue-600">{profileUser?.postCount || 0}</div>
                 <div className="text-sm text-muted-foreground">작성한 게시글</div>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="p-4 text-center">
-                <div className="text-2xl font-bold text-green-600">{profileUser.commentCount}</div>
+                <div className="text-2xl font-bold text-green-600">{profileUser?.commentCount || 0}</div>
                 <div className="text-sm text-muted-foreground">작성한 댓글</div>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="p-4 text-center">
-                <div className="text-2xl font-bold text-red-600">{profileUser.likeCount}</div>
+                <div className="text-2xl font-bold text-red-600">{profileUser?.likeCount || 0}</div>
                 <div className="text-sm text-muted-foreground">받은 좋아요</div>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="p-4 text-center">
-                <div className="text-2xl font-bold text-purple-600">{profileUser.reputation}</div>
+                <div className="text-2xl font-bold text-purple-600">{profileUser?.reputation || 0}</div>
                 <div className="text-sm text-muted-foreground">평판 점수</div>
               </CardContent>
             </Card>
           </div>
 
           {/* 뱃지 */}
-          {profileUser.badges.length > 0 && (
+          {(profileUser?.badges?.length || 0) > 0 && (
             <Card className="mb-6">
               <CardHeader>
                 <CardTitle className="flex items-center">
@@ -188,7 +198,7 @@ export default function Profile() {
               </CardHeader>
               <CardContent>
                 <div className="flex flex-wrap gap-2">
-                  {profileUser.badges.map((badge, index) => (
+                  {(profileUser?.badges || []).map((badge: string, index: number) => (
                     <Badge key={index} variant="outline" className="text-sm">
                       {badge}
                     </Badge>
@@ -208,7 +218,7 @@ export default function Profile() {
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {profileUser.recentActivities.map((activity, index) => (
+                {(profileUser?.recentActivities || []).map((activity: any, index: number) => (
                   <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
                     <div className="flex items-center space-x-3">
                       {activity.type === "post" && <MessageCircle className="w-4 h-4 text-blue-500" />}

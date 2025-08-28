@@ -60,7 +60,7 @@ export default function Messages() {
       },
       {
         id: "2",
-        senderId: user?.id,
+        senderId: user?.id || "",
         content: "네, 안녕하세요! 어떤 내용인지 궁금하네요.",
         createdAt: new Date(Date.now() - 3600000).toISOString(),
         isRead: true
