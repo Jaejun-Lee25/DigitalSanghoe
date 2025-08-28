@@ -16,13 +16,20 @@ export default function Landing() {
               <h1 className="text-2xl font-bold text-primary">대표님닷컴</h1>
               <p className="text-xs text-muted-foreground">디지털 상공인 커뮤니티</p>
             </div>
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-3">
               <Button 
+                variant="outline"
                 onClick={() => window.location.href = '/api/login'}
-                className="bg-primary text-primary-foreground hover:bg-primary/90"
                 data-testid="button-login"
               >
                 로그인
+              </Button>
+              <Button 
+                onClick={() => window.location.href = '/api/login'}
+                className="bg-primary text-primary-foreground hover:bg-primary/90"
+                data-testid="button-signup"
+              >
+                회원가입
               </Button>
             </div>
           </div>
@@ -45,10 +52,10 @@ export default function Landing() {
             <Button 
               size="lg" 
               className="bg-primary text-primary-foreground hover:bg-primary/90"
-              onClick={() => setLocation("/preview")}
+              onClick={() => window.location.href = '/api/login'}
               data-testid="button-join-community"
             >
-              커뮤니티 참여하기
+              지금 회원가입하기
             </Button>
             <Button 
               size="lg" 
@@ -134,6 +141,52 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* Registration Benefits */}
+      <section className="py-16 bg-primary/5">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-foreground mb-4">
+              회원가입 혜택
+            </h2>
+            <p className="text-muted-foreground text-lg">
+              대표님닷컴 회원이 되시면 다음과 같은 특별한 혜택을 받으실 수 있습니다
+            </p>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+            <div className="text-center">
+              <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <MessageSquare className="w-8 h-8 text-primary" />
+              </div>
+              <h3 className="text-lg font-semibold mb-3">무제한 게시글 작성</h3>
+              <p className="text-muted-foreground">
+                모든 게시판에서 자유롭게 질문하고 정보를 공유하세요
+              </p>
+            </div>
+            
+            <div className="text-center">
+              <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Users className="w-8 h-8 text-primary" />
+              </div>
+              <h3 className="text-lg font-semibold mb-3">1:1 개인 메시지</h3>
+              <p className="text-muted-foreground">
+                다른 대표님들과 직접 소통하며 네트워킹을 확장하세요
+              </p>
+            </div>
+            
+            <div className="text-center">
+              <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <TrendingUp className="w-8 h-8 text-primary" />
+              </div>
+              <h3 className="text-lg font-semibold mb-3">활동 점수 시스템</h3>
+              <p className="text-muted-foreground">
+                커뮤니티 참여도에 따른 레벨업과 특별 뱃지를 받아보세요
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* CTA */}
       <section className="py-20 bg-muted">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -143,13 +196,20 @@ export default function Landing() {
           <p className="text-muted-foreground text-lg mb-8">
             수천 명의 디지털 상공인들과 함께 더 나은 비즈니스를 만들어 가세요.
           </p>
+          <div className="bg-primary/10 rounded-lg p-6 mb-8 max-w-md mx-auto">
+            <p className="text-primary font-semibold text-lg mb-2">✨ 완전 무료!</p>
+            <p className="text-muted-foreground text-sm">
+              회원가입부터 모든 기능 이용까지<br/>
+              영원히 무료로 제공됩니다
+            </p>
+          </div>
           <Button 
             size="lg" 
             className="bg-primary text-primary-foreground hover:bg-primary/90"
-            onClick={() => setLocation("/preview")}
+            onClick={() => window.location.href = '/api/login'}
             data-testid="button-start-now"
           >
-            지금 참여하기
+            무료로 회원가입하기
           </Button>
         </div>
       </section>

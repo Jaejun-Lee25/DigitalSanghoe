@@ -127,13 +127,20 @@ export default function Header() {
                 </Button>
               </div>
             ) : (
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center space-x-3">
                 <Button
+                  variant="outline"
                   onClick={() => window.location.href = '/api/login'}
-                  className="bg-primary text-primary-foreground hover:bg-primary/90"
                   data-testid="button-login"
                 >
                   로그인
+                </Button>
+                <Button
+                  onClick={() => window.location.href = '/api/login'}
+                  className="bg-primary text-primary-foreground hover:bg-primary/90"
+                  data-testid="button-signup"
+                >
+                  회원가입
                 </Button>
               </div>
             )}
