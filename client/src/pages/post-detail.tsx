@@ -30,6 +30,13 @@ export default function PostDetail() {
 
   const { data: post, isLoading } = useQuery<any>({
     queryKey: ["/api/posts", postId],
+    queryFn: async () => {
+      const response = await fetch(`/api/posts/${postId}`);
+      if (!response.ok) {
+        throw new Error("Failed to fetch post");
+      }
+      return response.json();
+    },
     enabled: !!postId,
   });
 
