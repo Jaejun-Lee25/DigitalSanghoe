@@ -50,6 +50,7 @@ export default function Auth() {
       nickname: "",
       phone: "",
     },
+    mode: "onChange", // 즉시 변경사항 반영
   });
 
   const loginMutation = useMutation({

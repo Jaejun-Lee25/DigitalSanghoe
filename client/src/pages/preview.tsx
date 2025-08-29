@@ -42,7 +42,7 @@ export default function Preview() {
             </div>
             <div className="flex items-center space-x-4">
               <Button 
-                onClick={() => window.location.href = '/api/login'}
+                onClick={() => setLocation('/auth')}
                 className="bg-primary text-primary-foreground hover:bg-primary/90"
                 data-testid="button-login-preview"
               >
@@ -135,7 +135,7 @@ export default function Preview() {
                 
                 <div className="mt-6">
                   <Button 
-                    onClick={() => window.location.href = '/api/login'}
+                    onClick={() => setLocation('/auth')}
                     className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
                     data-testid="button-join-from-categories"
                   >
@@ -250,9 +250,9 @@ export default function Preview() {
                       // 실제 데이터에서 첫 번째 마케팅 게시글 찾기
                       const marketingPost = posts.find((p: any) => p.category?.slug === 'marketing');
                       if (marketingPost) {
-                        setLocation(`/preview/post/${marketingPost.id}`);
+                        setLocation(`/preview-post/${marketingPost.id}`);
                       } else {
-                        window.location.href = '/api/login';
+                        setLocation('/auth');
                       }
                     }}
                   >
@@ -276,9 +276,9 @@ export default function Preview() {
                       // 실제 데이터에서 첫 번째 정보 게시글 찾기
                       const infoPost = posts.find((p: any) => p.category?.slug === 'information');
                       if (infoPost) {
-                        setLocation(`/preview/post/${infoPost.id}`);
+                        setLocation(`/preview-post/${infoPost.id}`);
                       } else {
-                        window.location.href = '/api/login';
+                        setLocation('/auth');
                       }
                     }}
                   >
@@ -302,9 +302,9 @@ export default function Preview() {
                       // 실제 데이터에서 첫 번째 질문/답변 게시글 찾기
                       const qnaPost = posts.find((p: any) => p.category?.slug === 'qna');
                       if (qnaPost) {
-                        setLocation(`/preview/post/${qnaPost.id}`);
+                        setLocation(`/preview-post/${qnaPost.id}`);
                       } else {
-                        window.location.href = '/api/login';
+                        setLocation('/auth');
                       }
                     }}
                   >
@@ -328,9 +328,9 @@ export default function Preview() {
                       // 실제 데이터에서 첫 번째 창업후기 게시글 찾기
                       const startupPost = posts.find((p: any) => p.category?.slug === 'startup-review');
                       if (startupPost) {
-                        setLocation(`/preview/post/${startupPost.id}`);
+                        setLocation(`/preview-post/${startupPost.id}`);
                       } else {
-                        window.location.href = '/api/login';
+                        setLocation('/auth');
                       }
                     }}
                   >
@@ -373,7 +373,7 @@ export default function Preview() {
                         key={post.id}
                         className="border border-border rounded-lg p-4 hover:bg-accent transition-colors cursor-pointer"
                         data-testid={`preview-post-${post.id}`}
-                        onClick={() => setLocation(`/preview/post/${post.id}`)}
+                        onClick={() => setLocation(`/preview-post/${post.id}`)}
                       >
                         <div className="flex items-start justify-between mb-3">
                           <div className="flex items-center space-x-2">
@@ -435,7 +435,7 @@ export default function Preview() {
                       전체 게시글, 댓글 작성, 좋아요 등 모든 기능을 이용할 수 있습니다.
                     </p>
                     <Button 
-                      onClick={() => window.location.href = '/api/login'}
+                      onClick={() => setLocation('/auth')}
                       size="lg"
                       className="bg-primary text-primary-foreground hover:bg-primary/90"
                       data-testid="button-login-from-posts"
