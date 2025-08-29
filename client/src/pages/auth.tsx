@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -30,6 +30,7 @@ export default function Auth() {
   const [, setLocation] = useLocation();
   const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
+  const [nickname, setNickname] = useState("");
   const { toast } = useToast();
 
   const loginForm = useForm<z.infer<typeof loginSchema>>({
@@ -52,6 +53,7 @@ export default function Auth() {
     },
     mode: "onChange", // 즉시 변경사항 반영
   });
+
 
   const loginMutation = useMutation({
     mutationFn: async (data: z.infer<typeof loginSchema>) => {
@@ -297,7 +299,14 @@ export default function Auth() {
                                 <FormControl>
                                   <Input
                                     placeholder="사용할 닉네임을 입력하세요"
-                                    {...field}
+                                    value={nickname}
+                                    onChange={(e) => {
+                                      const value = e.target.value;
+                                      setNickname(value);
+                                      field.onChange(value);
+                                    }}
+                                    onBlur={field.onBlur}
+                                    name={field.name}
                                     data-testid="input-register-nickname"
                                   />
                                 </FormControl>
