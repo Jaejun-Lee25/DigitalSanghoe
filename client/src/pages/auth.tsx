@@ -30,7 +30,6 @@ export default function Auth() {
   const [, setLocation] = useLocation();
   const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
-  const [nickname, setNickname] = useState("");
   const { toast } = useToast();
 
   const loginForm = useForm<z.infer<typeof loginSchema>>({
@@ -102,6 +101,8 @@ export default function Auth() {
   };
 
   const onRegisterSubmit = (data: z.infer<typeof registerSchema>) => {
+    console.log("회원가입 데이터:", data);
+    console.log("전송할 데이터:", data);
     registerMutation.mutate(data);
   };
 
@@ -299,14 +300,7 @@ export default function Auth() {
                                 <FormControl>
                                   <Input
                                     placeholder="사용할 닉네임을 입력하세요"
-                                    value={nickname}
-                                    onChange={(e) => {
-                                      const value = e.target.value;
-                                      setNickname(value);
-                                      field.onChange(value);
-                                    }}
-                                    onBlur={field.onBlur}
-                                    name={field.name}
+                                    {...field}
                                     data-testid="input-register-nickname"
                                   />
                                 </FormControl>
