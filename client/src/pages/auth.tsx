@@ -53,6 +53,12 @@ export default function Auth() {
     mode: "onChange", // 즉시 변경사항 반영
   });
 
+  // 폼 상태 디버깅
+  const watchedValues = registerForm.watch();
+  React.useEffect(() => {
+    console.log("폼 상태 변경:", watchedValues);
+  }, [watchedValues]);
+
 
   const loginMutation = useMutation({
     mutationFn: async (data: z.infer<typeof loginSchema>) => {
@@ -101,8 +107,18 @@ export default function Auth() {
   };
 
   const onRegisterSubmit = (data: z.infer<typeof registerSchema>) => {
-    console.log("회원가입 데이터:", data);
-    console.log("전송할 데이터:", data);
+    console.log("회원가입 제출 데이터:", data);
+    console.log("닉네임 길이:", data.nickname?.length);
+    console.log("폼 에러들:", registerForm.formState.errors);
+    
+    // 수동 검증
+    try {
+      registerSchema.parse(data);
+      console.log("Zod 검증 통과");
+    } catch (error) {
+      console.log("Zod 검증 실패:", error);
+    }
+    
     registerMutation.mutate(data);
   };
 
