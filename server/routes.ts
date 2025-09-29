@@ -119,7 +119,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       // Fallback to Replit auth for existing users
       else if (req.user && req.isAuthenticated()) {
-        const userId = req.user?.claims?.sub || 'anonymous';
+        const userId = req.user?.id || 'anonymous';
         user = await storage.getUser(userId);
       }
       
@@ -193,7 +193,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/posts', async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub || 'anonymous';
+      const userId = req.user?.id || 'anonymous';
       const postData = insertPostSchema.parse({
         ...req.body,
         authorId: userId
@@ -212,7 +212,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.put('/api/posts/:id', async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub || 'anonymous';
+      const userId = req.user?.id || 'anonymous';
       const post = await storage.getPost(req.params.id);
       
       if (!post) {
@@ -235,7 +235,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/posts/:id', async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub || 'anonymous';
+      const userId = req.user?.id || 'anonymous';
       const post = await storage.getPost(req.params.id);
       
       if (!post) {
@@ -262,7 +262,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Comment routes
   app.post('/api/posts/:id/comments', async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub || 'anonymous';
+      const userId = req.user?.id || 'anonymous';
       const commentData = insertCommentSchema.parse({
         ...req.body,
         postId: req.params.id,
@@ -280,7 +280,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Like routes
   app.post('/api/posts/:id/like', async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub || 'anonymous';
+      const userId = req.user?.id || 'anonymous';
       const liked = await storage.toggleLike(req.params.id, userId);
       res.json({ liked });
     } catch (error) {
@@ -291,7 +291,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/user/likes', async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub || 'anonymous';
+      const userId = req.user?.id || 'anonymous';
       const likes = await storage.getUserLikes(userId);
       res.json(likes);
     } catch (error) {
@@ -303,7 +303,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Report routes
   app.post('/api/posts/:id/report', async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub || 'anonymous';
+      const userId = req.user?.id || 'anonymous';
       const reportData = insertPostReportSchema.parse({
         ...req.body,
         postId: req.params.id,
