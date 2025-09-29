@@ -17,7 +17,7 @@ const registerSchema = z.object({
   password: z.string().min(6, "비밀번호는 최소 6자 이상이어야 합니다"),
   firstName: z.string().min(1, "이름을 입력해주세요"),
   lastName: z.string().optional(),
-  nickname: z.string().min(2, "닉네임은 최소 2자 이상이어야 합니다"),
+  nickname: z.string().min(2, "닉네임은 최소 2자 이상이어야 합니다").max(20, "닉네임은 20자 이하로 입력해주세요"),
   phone: z.string().optional(),
 });
 
@@ -50,7 +50,7 @@ export default function Auth() {
       nickname: "",
       phone: "",
     },
-    mode: "onChange", // 즉시 변경사항 반영
+    mode: "onChange", // 실시간 검증으로 변경
   });
 
 
@@ -102,6 +102,20 @@ export default function Auth() {
   };
 
   const onRegisterSubmit = (data: z.infer<typeof registerSchema>) => {
+    console.log("회원가입 폼 제출 데이터:", data);
+    console.log("닉네임 길이:", data.nickname?.length);
+    console.log("폼 유효성 상태:", registerForm.formState.isValid);
+    console.log("폼 에러:", registerForm.formState.errors);
+    
+    // 수동 유효성 검증
+    try {
+      registerSchema.parse(data);
+      console.log("Zod 유효성 검증 통과");
+    } catch (error) {
+      console.error("Zod 유효성 검증 실패:", error);
+      return;
+    }
+    
     registerMutation.mutate(data);
   };
 
@@ -297,9 +311,18 @@ export default function Auth() {
                               <FormItem>
                                 <FormLabel>닉네임</FormLabel>
                                 <FormControl>
-                                  <Input
+                                  <input
+                                    type="text"
                                     placeholder="사용할 닉네임을 입력하세요"
-                                    {...field}
+                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                    value={field.value || ""}
+                                    onChange={(e) => {
+                                      console.log("📝 닉네임 입력:", e.target.value);
+                                      field.onChange(e.target.value);
+                                    }}
+                                    onBlur={field.onBlur}
+                                    name={field.name}
+                                    ref={field.ref}
                                     data-testid="input-register-nickname"
                                   />
                                 </FormControl>

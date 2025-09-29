@@ -65,6 +65,7 @@ export default function Sidebar() {
             <Badge 
               variant="secondary" 
               className="cursor-pointer hover:bg-primary hover:text-primary-foreground"
+              onClick={() => setLocation("/board?search=온라인쇼핑몰")}
               data-testid="tag-online-shop"
             >
               #온라인쇼핑몰
@@ -72,6 +73,7 @@ export default function Sidebar() {
             <Badge 
               variant="secondary" 
               className="cursor-pointer hover:bg-primary hover:text-primary-foreground"
+              onClick={() => setLocation("/board/marketing")}
               data-testid="tag-marketing"
             >
               #마케팅
@@ -79,6 +81,7 @@ export default function Sidebar() {
             <Badge 
               variant="secondary" 
               className="cursor-pointer hover:bg-primary hover:text-primary-foreground"
+              onClick={() => setLocation("/board/startup-review")}
               data-testid="tag-startup"
             >
               #창업
@@ -86,6 +89,7 @@ export default function Sidebar() {
             <Badge 
               variant="secondary" 
               className="cursor-pointer hover:bg-primary hover:text-primary-foreground"
+              onClick={() => setLocation("/board?search=네이버")}
               data-testid="tag-naver"
             >
               #네이버
@@ -93,6 +97,7 @@ export default function Sidebar() {
             <Badge 
               variant="secondary" 
               className="cursor-pointer hover:bg-primary hover:text-primary-foreground"
+              onClick={() => setLocation("/board?search=SNS")}
               data-testid="tag-sns"
             >
               #SNS
@@ -100,6 +105,7 @@ export default function Sidebar() {
             <Badge 
               variant="secondary" 
               className="cursor-pointer hover:bg-primary hover:text-primary-foreground"
+              onClick={() => setLocation("/board/legal")}
               data-testid="tag-tax"
             >
               #세금

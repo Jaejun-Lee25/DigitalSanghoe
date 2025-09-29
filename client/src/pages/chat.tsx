@@ -25,43 +25,54 @@ export default function Chat() {
   const [newRoomDescription, setNewRoomDescription] = useState("");
   const [isNewRoomDialogOpen, setIsNewRoomDialogOpen] = useState(false);
 
-  // Mock chat rooms data
-  const { data: chatRooms = [] } = useQuery({
+  // Get chat rooms data (사전 정의된 방들로 임시 사용)
+  const { data: chatRooms = [] } = useQuery<Array<{
+    id: string;
+    name: string;
+    description: string;
+    memberCount: number;
+    isActive: boolean;
+    lastActivity: string;
+  }>>({
     queryKey: ["/api/chat/rooms"],
-    queryFn: () => Promise.resolve([
-      {
-        id: "general",
-        name: "일반",
-        description: "모든 멤버가 참여할 수 있는 일반 채팅방",
-        memberCount: 127,
-        isActive: true,
-        lastActivity: new Date().toISOString()
-      },
-      {
-        id: "startup", 
-        name: "스타트업",
-        description: "스타트업 관련 정보 공유",
-        memberCount: 85,
-        isActive: true,
-        lastActivity: new Date(Date.now() - 300000).toISOString()
-      },
-      {
-        id: "marketing",
-        name: "마케팅",
-        description: "마케팅 전략과 노하우 공유",
-        memberCount: 62,
-        isActive: true,
-        lastActivity: new Date(Date.now() - 900000).toISOString()
-      },
-      {
-        id: "legal",
-        name: "법무/세무",
-        description: "법무, 세무 관련 질의응답",
-        memberCount: 43,
-        isActive: true,
-        lastActivity: new Date(Date.now() - 1800000).toISOString()
-      }
-    ])
+    queryFn: () => {
+      // 실제 API가 구현될 때까지 기본 채팅방들 제공
+      return Promise.resolve([
+        {
+          id: "general",
+          name: "일반",
+          description: "모든 멤버가 참여할 수 있는 일반 채팅방",
+          memberCount: 127,
+          isActive: true,
+          lastActivity: new Date().toISOString()
+        },
+        {
+          id: "startup", 
+          name: "스타트업",
+          description: "스타트업 관련 정보 공유",
+          memberCount: 85,
+          isActive: true,
+          lastActivity: new Date(Date.now() - 300000).toISOString()
+        },
+        {
+          id: "marketing",
+          name: "마케팅",
+          description: "마케팅 전략과 노하우 공유",
+          memberCount: 62,
+          isActive: true,
+          lastActivity: new Date(Date.now() - 900000).toISOString()
+        },
+        {
+          id: "legal",
+          name: "법무/세무",
+          description: "법무, 세무 관련 질의응답",
+          memberCount: 43,
+          isActive: true,
+          lastActivity: new Date(Date.now() - 1800000).toISOString()
+        }
+      ]);
+    },
+    enabled: !!user,
   });
 
   const selectedRoom = chatRooms.find((room: any) => room.id === roomId);

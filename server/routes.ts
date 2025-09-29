@@ -30,6 +30,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/auth/register', async (req, res) => {
     try {
+      console.log("🔥 회원가입 요청 받음:", req.body);
       const userData = registerSchema.parse(req.body);
       
       // Check if user already exists
@@ -45,14 +46,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         password: hashedPassword,
       });
 
+      console.log("✅ 새 사용자 생성 성공:", newUser.email, "ID:", newUser.id);
+
       // Set session
       req.session!.userId = newUser.id;
+      console.log("🍪 세션 설정됨:", req.session.userId);
+      
+      // Explicitly save session to ensure cookie is set
+      req.session.save((err: any) => {
+        if (err) {
+          console.error("❌ 세션 저장 실패:", err);
+        } else {
+          console.log("✅ 세션 저장 성공");
+        }
+      });
       
       // Don't send password back
       const { password, ...userWithoutPassword } = newUser;
+      console.log("📤 회원가입 응답 전송 중");
       res.json(userWithoutPassword);
     } catch (error) {
-      console.error("Registration error:", error);
+      console.error("❌ Registration error:", error);
       if (error instanceof z.ZodError) {
         return res.status(400).json({ error: error.errors[0].message });
       }
@@ -319,9 +333,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Message routes
-  app.get('/api/messages', async (req: any, res) => {
+  app.get('/api/messages', requireAuthCustom, async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub || 'anonymous';
+      const userId = req.user.id;
       const messages = await storage.getUserMessages(userId);
       res.json(messages);
     } catch (error) {
@@ -330,9 +344,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/messages', async (req: any, res) => {
+  app.post('/api/messages', requireAuthCustom, async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub || 'anonymous';
+      const userId = req.user.id;
       const messageData = insertPrivateMessageSchema.parse({
         ...req.body,
         senderId: userId

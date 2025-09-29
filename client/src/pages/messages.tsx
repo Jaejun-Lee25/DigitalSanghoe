@@ -25,54 +25,27 @@ export default function Messages() {
   const [isNewMessageDialogOpen, setIsNewMessageDialogOpen] = useState(false);
 
   // Get conversations data  
-  const { data: conversations = [] } = useQuery({
+  const { data: conversations = [] } = useQuery<Array<{
+    id: string;
+    participantId: string;
+    participantName: string;
+    lastMessage: string;
+    lastMessageTime: string;
+    unreadCount: number;
+  }>>({
     queryKey: ["/api/messages"],
-    queryFn: () => Promise.resolve([
-      {
-        id: "1",
-        participantId: "user123",
-        participantName: "김사장",
-        lastMessage: "안녕하세요! 마케팅 관련해서 문의드리고 싶은 게 있습니다.",
-        lastMessageTime: new Date().toISOString(),
-        unreadCount: 2
-      },
-      {
-        id: "2", 
-        participantId: "user456",
-        participantName: "이대표",
-        lastMessage: "네트워킹 이벤트 참석하실 건가요?",
-        lastMessageTime: new Date(Date.now() - 3600000).toISOString(),
-        unreadCount: 0
-      }
-    ])
+    enabled: !!user,
   });
 
-  const { data: messages = [] } = useQuery({
+  const { data: messages = [] } = useQuery<Array<{
+    id: string;
+    senderId: string;
+    content: string;
+    createdAt: string;
+    isRead: boolean;
+  }>>({
     queryKey: ["/api/messages", selectedConversation],
-    enabled: !!selectedConversation,
-    queryFn: () => Promise.resolve([
-      {
-        id: "1",
-        senderId: "user123",
-        content: "안녕하세요! 마케팅 관련해서 문의드리고 싶은 게 있습니다.",
-        createdAt: new Date(Date.now() - 7200000).toISOString(),
-        isRead: true
-      },
-      {
-        id: "2",
-        senderId: user?.id || "",
-        content: "네, 안녕하세요! 어떤 내용인지 궁금하네요.",
-        createdAt: new Date(Date.now() - 3600000).toISOString(),
-        isRead: true
-      },
-      {
-        id: "3",
-        senderId: "user123", 
-        content: "SNS 광고 운영에 대해 조언을 구하고 싶습니다.",
-        createdAt: new Date(Date.now() - 1800000).toISOString(),
-        isRead: false
-      }
-    ])
+    enabled: !!selectedConversation && !!user,
   });
 
   const sendMessageMutation = useMutation({

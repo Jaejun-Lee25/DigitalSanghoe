@@ -54,11 +54,11 @@ export default function Header() {
                 정보공유
               </button>
               <button
-                onClick={() => setLocation("/board/networking")}
+                onClick={() => setLocation("/chat")}
                 className="text-foreground hover:text-primary px-3 py-2 text-sm font-medium"
                 data-testid="nav-networking"
               >
-                네트워킹
+                채팅/네트워킹
               </button>
             </nav>
           </div>
@@ -120,7 +120,15 @@ export default function Header() {
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() => window.location.href = '/api/auth/logout'}
+                  onClick={async () => {
+                    try {
+                      await fetch('/api/auth/logout', { method: 'POST' });
+                      setLocation('/auth');
+                    } catch (error) {
+                      console.error('로그아웃 실패:', error);
+                      setLocation('/auth');
+                    }
+                  }}
                   data-testid="button-logout"
                 >
                   로그아웃
