@@ -30,6 +30,7 @@ export default function Auth() {
   const [, setLocation] = useLocation();
   const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
+  const [testNickname, setTestNickname] = useState("");
   const { toast } = useToast();
 
   const loginForm = useForm<z.infer<typeof loginSchema>>({
@@ -290,16 +291,35 @@ export default function Auth() {
                             />
                           </div>
                           
+                          {/* 테스트용 닉네임 입력 */}
+                          <div className="space-y-2">
+                            <label className="text-sm font-medium">닉네임 (테스트)</label>
+                            <Input
+                              placeholder="테스트용 닉네임 입력"
+                              value={testNickname}
+                              onChange={(e) => setTestNickname(e.target.value)}
+                              className="border-red-300"
+                            />
+                            <p className="text-xs text-muted-foreground">입력값: {testNickname}</p>
+                          </div>
+
                           <FormField
                             control={registerForm.control}
                             name="nickname"
                             render={({ field }) => (
                               <FormItem>
-                                <FormLabel>닉네임</FormLabel>
+                                <FormLabel>닉네임 (폼 연동)</FormLabel>
                                 <FormControl>
                                   <Input
                                     placeholder="사용할 닉네임을 입력하세요"
-                                    {...field}
+                                    value={testNickname}
+                                    onChange={(e) => {
+                                      const value = e.target.value;
+                                      setTestNickname(value);
+                                      field.onChange(value);
+                                    }}
+                                    onBlur={field.onBlur}
+                                    name={field.name}
                                     data-testid="input-register-nickname"
                                   />
                                 </FormControl>
