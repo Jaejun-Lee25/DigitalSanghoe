@@ -76,8 +76,18 @@ export default function Auth() {
     },
   });
 
+  // Simple register form state
+  const [registerData, setRegisterData] = useState({
+    firstName: "",
+    lastName: "",
+    nickname: "",
+    email: "",
+    password: "",
+    phone: "",
+  });
+
   const registerMutation = useMutation({
-    mutationFn: async (data: z.infer<typeof registerSchema>) => {
+    mutationFn: async (data: any) => {
       await apiRequest("POST", "/api/auth/register", data);
     },
     onSuccess: () => {
@@ -101,22 +111,30 @@ export default function Auth() {
     loginMutation.mutate(data);
   };
 
-  const onRegisterSubmit = (data: z.infer<typeof registerSchema>) => {
-    console.log("회원가입 폼 제출 데이터:", data);
-    console.log("닉네임 길이:", data.nickname?.length);
-    console.log("폼 유효성 상태:", registerForm.formState.isValid);
-    console.log("폼 에러:", registerForm.formState.errors);
+  const handleRegisterSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    console.log("🚀 회원가입 제출:", registerData);
     
-    // 수동 유효성 검증
-    try {
-      registerSchema.parse(data);
-      console.log("Zod 유효성 검증 통과");
-    } catch (error) {
-      console.error("Zod 유효성 검증 실패:", error);
+    // Basic validation
+    if (!registerData.firstName || !registerData.nickname || !registerData.email || !registerData.password) {
+      toast({
+        title: "입력 오류",
+        description: "필수 필드를 모두 입력해주세요.",
+        variant: "destructive",
+      });
       return;
     }
-    
-    registerMutation.mutate(data);
+
+    if (registerData.nickname.length < 2) {
+      toast({
+        title: "닉네임 오류",
+        description: "닉네임은 최소 2자 이상이어야 합니다.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    registerMutation.mutate(registerData);
   };
 
   return (
@@ -264,144 +282,105 @@ export default function Auth() {
                         </form>
                       </Form>
                     ) : (
-                      <Form {...registerForm}>
-                        <form onSubmit={registerForm.handleSubmit(onRegisterSubmit)} className="space-y-4">
+                        <form onSubmit={handleRegisterSubmit} className="space-y-4">
                           <div className="grid grid-cols-2 gap-4">
-                            <FormField
-                              control={registerForm.control}
-                              name="firstName"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel>이름</FormLabel>
-                                  <FormControl>
-                                    <Input
-                                      placeholder="홍길동"
-                                      {...field}
-                                      data-testid="input-register-firstName"
-                                    />
-                                  </FormControl>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
+                            <div>
+                              <label className="text-sm font-medium">이름</label>
+                              <input
+                                type="text"
+                                placeholder="홍길동"
+                                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                value={registerData.firstName}
+                                onChange={(e) => setRegisterData(prev => ({ ...prev, firstName: e.target.value }))}
+                                data-testid="input-register-firstName"
+                                required
+                              />
+                            </div>
                             
-                            <FormField
-                              control={registerForm.control}
-                              name="lastName"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel>성 (선택)</FormLabel>
-                                  <FormControl>
-                                    <Input
-                                      placeholder="홍"
-                                      {...field}
-                                      data-testid="input-register-lastName"
-                                    />
-                                  </FormControl>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
+                            <div>
+                              <label className="text-sm font-medium">성 (선택)</label>
+                              <input
+                                type="text"
+                                placeholder="홍"
+                                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                value={registerData.lastName}
+                                onChange={(e) => setRegisterData(prev => ({ ...prev, lastName: e.target.value }))}
+                                data-testid="input-register-lastName"
+                              />
+                            </div>
+                          </div>
+                          
+                          <div>
+                            <label className="text-sm font-medium">닉네임</label>
+                            <input
+                              type="text"
+                              placeholder="사용할 닉네임을 입력하세요"
+                              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                              value={registerData.nickname}
+                              onChange={(e) => {
+                                console.log("📝 닉네임 입력:", e.target.value);
+                                setRegisterData(prev => ({ ...prev, nickname: e.target.value }));
+                              }}
+                              data-testid="input-register-nickname"
+                              required
+                            />
+                            {registerData.nickname && registerData.nickname.length < 2 && (
+                              <p className="text-sm text-red-600 mt-1">닉네임은 최소 2자 이상이어야 합니다</p>
+                            )}
+                          </div>
+                          
+                          <div>
+                            <label className="text-sm font-medium">이메일</label>
+                            <input
+                              type="email"
+                              placeholder="your@email.com"
+                              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                              value={registerData.email}
+                              onChange={(e) => setRegisterData(prev => ({ ...prev, email: e.target.value }))}
+                              data-testid="input-register-email"
+                              required
                             />
                           </div>
                           
-                          <FormField
-                            control={registerForm.control}
-                            name="nickname"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>닉네임</FormLabel>
-                                <FormControl>
-                                  <input
-                                    type="text"
-                                    placeholder="사용할 닉네임을 입력하세요"
-                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                                    value={field.value || ""}
-                                    onChange={(e) => {
-                                      console.log("📝 닉네임 입력:", e.target.value);
-                                      field.onChange(e.target.value);
-                                    }}
-                                    onBlur={field.onBlur}
-                                    name={field.name}
-                                    ref={field.ref}
-                                    data-testid="input-register-nickname"
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
+                          <div>
+                            <label className="text-sm font-medium">비밀번호</label>
+                            <div className="relative">
+                              <input
+                                type={showPassword ? "text" : "password"}
+                                placeholder="최소 6자 이상 입력하세요"
+                                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                value={registerData.password}
+                                onChange={(e) => setRegisterData(prev => ({ ...prev, password: e.target.value }))}
+                                data-testid="input-register-password"
+                                required
+                              />
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                                onClick={() => setShowPassword(!showPassword)}
+                              >
+                                {showPassword ? (
+                                  <EyeOff className="h-4 w-4" />
+                                ) : (
+                                  <Eye className="h-4 w-4" />
+                                )}
+                              </Button>
+                            </div>
+                          </div>
                           
-                          <FormField
-                            control={registerForm.control}
-                            name="email"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>이메일</FormLabel>
-                                <FormControl>
-                                  <Input
-                                    type="email"
-                                    placeholder="your@email.com"
-                                    {...field}
-                                    data-testid="input-register-email"
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                          
-                          <FormField
-                            control={registerForm.control}
-                            name="password"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>비밀번호</FormLabel>
-                                <FormControl>
-                                  <div className="relative">
-                                    <Input
-                                      type={showPassword ? "text" : "password"}
-                                      placeholder="최소 6자 이상 입력하세요"
-                                      {...field}
-                                      data-testid="input-register-password"
-                                    />
-                                    <Button
-                                      type="button"
-                                      variant="ghost"
-                                      size="sm"
-                                      className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                                      onClick={() => setShowPassword(!showPassword)}
-                                    >
-                                      {showPassword ? (
-                                        <EyeOff className="h-4 w-4" />
-                                      ) : (
-                                        <Eye className="h-4 w-4" />
-                                      )}
-                                    </Button>
-                                  </div>
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                          
-                          <FormField
-                            control={registerForm.control}
-                            name="phone"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>전화번호 (선택)</FormLabel>
-                                <FormControl>
-                                  <Input
-                                    type="tel"
-                                    placeholder="010-1234-5678"
-                                    {...field}
-                                    data-testid="input-register-phone"
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
+                          <div>
+                            <label className="text-sm font-medium">전화번호 (선택)</label>
+                            <input
+                              type="tel"
+                              placeholder="010-1234-5678"
+                              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                              value={registerData.phone}
+                              onChange={(e) => setRegisterData(prev => ({ ...prev, phone: e.target.value }))}
+                              data-testid="input-register-phone"
+                            />
+                          </div>
                           
                           <Button
                             type="submit"
@@ -412,7 +391,6 @@ export default function Auth() {
                             {registerMutation.isPending ? "가입 중..." : "회원가입"}
                           </Button>
                         </form>
-                      </Form>
                     )}
                     
                     <div className="mt-6 text-center">
