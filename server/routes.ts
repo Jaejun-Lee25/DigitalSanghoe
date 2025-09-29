@@ -40,7 +40,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Create new user
-      const hashedPassword = hashPassword(userData.password);
+      const hashedPassword = await hashPassword(userData.password);
       const newUser = await storage.createUser({
         ...userData,
         password: hashedPassword,

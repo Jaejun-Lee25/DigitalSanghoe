@@ -21,6 +21,7 @@ import {
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, sql, and, or, ilike } from "drizzle-orm";
+import { validatePassword } from "./auth";
 
 export interface IStorage {
   // User operations (mandatory for Replit Auth)
@@ -100,11 +101,11 @@ export class DatabaseStorage implements IStorage {
 
   async validateUser(email: string, password: string): Promise<User | null> {
     const [user] = await db.select().from(users).where(eq(users.email, email));
-    if (!user) return null;
+    if (!user || !user.password) return null;
     
-    // 여기서는 간단한 비교를 위해 평문으로 저장
-    // 실제로는 bcrypt 등을 사용해야 함
-    if (user.password === password) {
+    // Use bcrypt to validate password
+    const isPasswordValid = await validatePassword(password, user.password);
+    if (isPasswordValid) {
       return user;
     }
     return null;

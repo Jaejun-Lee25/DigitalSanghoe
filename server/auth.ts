@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from "express";
+import bcrypt from "bcrypt";
 import { storage } from "./storage";
 import { User } from "@shared/schema";
 
@@ -23,15 +24,14 @@ export async function getCurrentUser(req: Request, res: Response, next: NextFunc
   next();
 }
 
-// Simple password validation (in production, use bcrypt)
-export function hashPassword(password: string): string {
-  // For demo purposes - in production use bcrypt
-  return password; // Store as plain text for now
+// Secure password hashing using bcrypt
+export async function hashPassword(password: string): Promise<string> {
+  const saltRounds = 12; // Strong salt rounds for security
+  return await bcrypt.hash(password, saltRounds);
 }
 
-export function validatePassword(password: string, hashedPassword: string): boolean {
-  // For demo purposes - in production use bcrypt compare
-  return password === hashedPassword;
+export async function validatePassword(password: string, hashedPassword: string): Promise<boolean> {
+  return await bcrypt.compare(password, hashedPassword);
 }
 
 // Session type extension
