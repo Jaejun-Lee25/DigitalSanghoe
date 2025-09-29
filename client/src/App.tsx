@@ -14,6 +14,7 @@ import WritePost from "@/pages/write-post";
 import Profile from "@/pages/profile";
 import Messages from "@/pages/messages";
 import Chat from "@/pages/chat";
+import Admin from "@/pages/admin";
 import NotFound from "@/pages/not-found";
 import Auth from "@/pages/auth";
 
@@ -43,6 +44,7 @@ function Router() {
       <Route path="/profile/:userId" component={Profile} />
       <Route path="/messages" component={Messages} />
       <Route path="/chat/:roomId?" component={Chat} />
+      <Route path="/admin" component={Admin} />
       <Route path="/auth" component={Auth} />
       <Route component={NotFound} />
     </Switch>

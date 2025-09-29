@@ -65,6 +65,18 @@ export interface IStorage {
   
   // Stats
   getStats(): Promise<{ totalUsers: number; todayVisits: number; newPosts: number }>;
+  
+  // Admin functions
+  getAdminStats(): Promise<{
+    totalUsers: number;
+    totalPosts: number;
+    totalComments: number;
+    totalReports: number;
+    newUsersToday: number;
+    newPostsToday: number;
+  }>;
+  getAllUsers(page: number, limit: number): Promise<User[]>;
+  getReports(status: string, page: number, limit: number): Promise<any[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -476,6 +488,104 @@ export class DatabaseStorage implements IStorage {
       todayVisits: Math.floor(Math.random() * 800) + 1200, // 1200-2000 범위
       newPosts: Math.max(postCount?.count || 0, Math.floor(Math.random() * 15) + 8) // 최소 8개 보장
     };
+  }
+
+  // Admin functions
+  async getAdminStats(): Promise<{
+    totalUsers: number;
+    totalPosts: number;
+    totalComments: number;
+    totalReports: number;
+    newUsersToday: number;
+    newPostsToday: number;
+  }> {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    const [userCount] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(users);
+    
+    const [postCount] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(posts);
+      
+    const [commentCount] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(comments);
+      
+    const [reportCount] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(postReports);
+
+    const [newUsersToday] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(users)
+      .where(sql`${users.createdAt} >= ${today}`);
+      
+    const [newPostsToday] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(posts)
+      .where(sql`${posts.createdAt} >= ${today}`);
+
+    return {
+      totalUsers: userCount?.count || 0,
+      totalPosts: postCount?.count || 0,
+      totalComments: commentCount?.count || 0,
+      totalReports: reportCount?.count || 0,
+      newUsersToday: newUsersToday?.count || 0,
+      newPostsToday: newPostsToday?.count || 0,
+    };
+  }
+
+  async getAllUsers(page: number = 1, limit: number = 20): Promise<User[]> {
+    const offset = (page - 1) * limit;
+    
+    const usersList = await db
+      .select()
+      .from(users)
+      .orderBy(desc(users.createdAt))
+      .limit(limit)
+      .offset(offset);
+    
+    return usersList;
+  }
+
+  async getReports(status: string = 'all', page: number = 1, limit: number = 20): Promise<any[]> {
+    const offset = (page - 1) * limit;
+    
+    let query = db
+      .select({
+        id: postReports.id,
+        reason: postReports.reason,
+        description: postReports.description,
+        status: postReports.status,
+        createdAt: postReports.createdAt,
+        post: {
+          id: posts.id,
+          title: posts.title,
+          author: {
+            nickname: sql<string>`post_author.nickname`,
+          }
+        },
+        reporter: {
+          nickname: sql<string>`reporter.nickname`,
+        }
+      })
+      .from(postReports)
+      .leftJoin(posts, eq(postReports.postId, posts.id))
+      .leftJoin(users, eq(postReports.reporterId, users.id))
+      .leftJoin(sql`${users} as post_author`, eq(posts.authorId, sql`post_author.id`))
+      .leftJoin(sql`${users} as reporter`, eq(postReports.reporterId, sql`reporter.id`))
+      .orderBy(desc(postReports.createdAt))
+      .limit(limit)
+      .offset(offset);
+
+    if (status !== 'all') {
+      query = query.where(eq(postReports.status, status));
+    }
+
+    return await query;
   }
 }
 

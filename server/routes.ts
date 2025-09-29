@@ -1,4 +1,4 @@
-import type { Express } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
@@ -368,6 +368,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching stats:", error);
       res.status(500).json({ message: "Failed to fetch stats" });
+    }
+  });
+
+  // Admin routes (관리자 전용)
+  
+  // 관리자 권한 확인 미들웨어
+  function requireAdmin(req: any, res: Response, next: NextFunction) {
+    if (!req.user || !req.user.isAdmin) {
+      return res.status(403).json({ error: "관리자 권한이 필요합니다" });
+    }
+    next();
+  }
+
+  // 관리자 통계
+  app.get('/api/admin/stats', requireAuthCustom, requireAdmin, async (req, res) => {
+    try {
+      const stats = await storage.getAdminStats();
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching admin stats:", error);
+      res.status(500).json({ error: "통계 조회에 실패했습니다" });
+    }
+  });
+
+  // 사용자 목록 (관리자용)
+  app.get('/api/admin/users', requireAuthCustom, requireAdmin, async (req, res) => {
+    try {
+      const { page = 1, limit = 20 } = req.query;
+      const users = await storage.getAllUsers(Number(page), Number(limit));
+      res.json(users);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      res.status(500).json({ error: "사용자 목록 조회에 실패했습니다" });
+    }
+  });
+
+  // 신고 목록 (관리자용)
+  app.get('/api/admin/reports', requireAuthCustom, requireAdmin, async (req, res) => {
+    try {
+      const { status = 'all', page = 1, limit = 20 } = req.query;
+      const reports = await storage.getReports(
+        status as string, 
+        Number(page), 
+        Number(limit)
+      );
+      res.json(reports);
+    } catch (error) {
+      console.error("Error fetching reports:", error);
+      res.status(500).json({ error: "신고 목록 조회에 실패했습니다" });
     }
   });
 

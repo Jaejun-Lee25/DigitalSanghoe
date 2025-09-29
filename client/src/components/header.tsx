@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Menu, PenTool, User, MessageCircle, Hash } from "lucide-react";
+import { Search, Menu, PenTool, User, MessageCircle, Hash, Settings } from "lucide-react";
 
 export default function Header() {
   const [, setLocation] = useLocation();
@@ -118,6 +118,17 @@ export default function Header() {
                   <User className="w-4 h-4 mr-2" />
                   프로필
                 </Button>
+                {user?.isAdmin && (
+                  <Button
+                    variant="outline"
+                    onClick={() => setLocation("/admin")}
+                    className="bg-red-50 border-red-200 text-red-700 hover:bg-red-100"
+                    data-testid="button-admin"
+                  >
+                    <Settings className="w-4 h-4 mr-2" />
+                    관리자
+                  </Button>
+                )}
                 <Button
                   variant="outline"
                   onClick={async () => {
