@@ -25,86 +25,35 @@ export default function Chat() {
   const [newRoomDescription, setNewRoomDescription] = useState("");
   const [isNewRoomDialogOpen, setIsNewRoomDialogOpen] = useState(false);
 
-  // Get chat rooms data (사전 정의된 방들로 임시 사용)
+  // Get chat rooms data
   const { data: chatRooms = [] } = useQuery<Array<{
     id: string;
     name: string;
     description: string;
-    memberCount: number;
-    isActive: boolean;
-    lastActivity: string;
+    creatorId: string;
+    createdAt: string;
   }>>({
     queryKey: ["/api/chat/rooms"],
-    queryFn: () => {
-      // 실제 API가 구현될 때까지 기본 채팅방들 제공
-      return Promise.resolve([
-        {
-          id: "general",
-          name: "일반",
-          description: "모든 멤버가 참여할 수 있는 일반 채팅방",
-          memberCount: 127,
-          isActive: true,
-          lastActivity: new Date().toISOString()
-        },
-        {
-          id: "startup", 
-          name: "스타트업",
-          description: "스타트업 관련 정보 공유",
-          memberCount: 85,
-          isActive: true,
-          lastActivity: new Date(Date.now() - 300000).toISOString()
-        },
-        {
-          id: "marketing",
-          name: "마케팅",
-          description: "마케팅 전략과 노하우 공유",
-          memberCount: 62,
-          isActive: true,
-          lastActivity: new Date(Date.now() - 900000).toISOString()
-        },
-        {
-          id: "legal",
-          name: "법무/세무",
-          description: "법무, 세무 관련 질의응답",
-          memberCount: 43,
-          isActive: true,
-          lastActivity: new Date(Date.now() - 1800000).toISOString()
-        }
-      ]);
-    },
     enabled: !!user,
   });
 
   const selectedRoom = chatRooms.find((room: any) => room.id === roomId);
 
-  // Mock chat messages with auto-refresh
+  // Join room when entering
+  useEffect(() => {
+    if (roomId && user) {
+      apiRequest("POST", `/api/chat/rooms/${roomId}/join`, {})
+        .catch((err) => {
+          console.error("Failed to join room:", err);
+        });
+    }
+  }, [roomId, user]);
+
+  // Chat messages with auto-refresh
   const { data: messages = [], refetch: refetchMessages } = useQuery({
     queryKey: ["/api/chat/rooms", roomId, "messages"],
-    enabled: !!roomId,
+    enabled: !!roomId && !!user,
     refetchInterval: 3000, // 3초마다 자동 새로고침
-    queryFn: () => Promise.resolve([
-      {
-        id: "1",
-        senderId: "user123",
-        senderName: "김대표",
-        content: "안녕하세요! 새로 가입한 김대표입니다.",
-        createdAt: new Date(Date.now() - 3600000).toISOString()
-      },
-      {
-        id: "2",
-        senderId: "user456", 
-        senderName: "이사장",
-        content: "안녕하세요! 환영합니다 👋",
-        createdAt: new Date(Date.now() - 3000000).toISOString()
-      },
-      {
-        id: "3",
-        senderId: user?.id,
-        senderName: user?.firstName || "나",
-        content: "반갑습니다!",
-        createdAt: new Date(Date.now() - 1800000).toISOString()
-      }
-    ])
   });
 
   const sendMessageMutation = useMutation({
@@ -244,14 +193,9 @@ export default function Chat() {
                             </p>
                             <div className="flex items-center justify-between mt-1">
                               <div className="flex items-center text-xs text-muted-foreground">
-                                <Users className="w-3 h-3 mr-1" />
-                                {room.memberCount}
+                                <Hash className="w-3 h-3 mr-1" />
+                                채팅방
                               </div>
-                              {room.isActive && (
-                                <Badge variant="secondary" className="text-xs">
-                                  활성
-                                </Badge>
-                              )}
                             </div>
                           </div>
                         </div>
@@ -278,13 +222,13 @@ export default function Chat() {
                         </div>
                         <div className="flex items-center space-x-2 text-sm text-muted-foreground">
                           <Users className="w-4 h-4" />
-                          <span>{selectedRoom.memberCount}명</span>
+                          <span>채팅방</span>
                         </div>
                       </div>
                     </CardHeader>
                     <CardContent>
                       <div className="space-y-4 mb-4 max-h-96 overflow-y-auto">
-                        {messages.map((msg: any) => (
+                        {(messages as any[]).map((msg: any) => (
                           <div key={msg.id} className="flex items-start space-x-3">
                             <Avatar className="w-8 h-8">
                               <AvatarFallback>

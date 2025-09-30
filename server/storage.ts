@@ -475,11 +475,11 @@ export class DatabaseStorage implements IStorage {
         content: privateMessages.content,
         createdAt: privateMessages.createdAt,
         isRead: privateMessages.isRead,
-        senderName: users.username,
+        senderName: sql<string>`sender.username`.as('senderName'),
         receiverName: sql<string>`receiver.username`.as('receiverName')
       })
       .from(privateMessages)
-      .leftJoin(users, eq(privateMessages.senderId, users.id))
+      .leftJoin(sql`users as sender`, sql`${privateMessages.senderId} = sender.id`)
       .leftJoin(sql`users as receiver`, sql`${privateMessages.receiverId} = receiver.id`)
       .where(or(eq(privateMessages.senderId, userId), eq(privateMessages.receiverId, userId)))
       .orderBy(desc(privateMessages.createdAt));
@@ -489,13 +489,13 @@ export class DatabaseStorage implements IStorage {
     
     for (const message of messages) {
       const partnerId = message.senderId === userId ? message.receiverId : message.senderId;
-      const partnerName = message.senderId === userId ? message.receiverName : message.senderName;
+      const partnerName = message.senderId === userId ? (message.receiverName || '알 수 없음') : (message.senderName || '알 수 없음');
       
-      if (!conversationsMap.has(partnerId)) {
+      if (partnerId && !conversationsMap.has(partnerId)) {
         conversationsMap.set(partnerId, {
           id: partnerId,
           participantId: partnerId,
-          participantName: partnerName || '알 수 없음',
+          participantName: partnerName,
           lastMessage: message.content,
           lastMessageTime: message.createdAt,
           unreadCount: 0
@@ -503,7 +503,7 @@ export class DatabaseStorage implements IStorage {
       }
       
       // Count unread messages
-      if (message.receiverId === userId && !message.isRead) {
+      if (partnerId && message.receiverId === userId && !message.isRead) {
         const conv = conversationsMap.get(partnerId);
         if (conv) {
           conv.unreadCount++;
