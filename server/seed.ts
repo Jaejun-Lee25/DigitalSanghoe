@@ -6,10 +6,37 @@ export async function seedProductionData() {
   try {
     console.log("🌱 Checking if production data needs seeding...");
 
+    // Always ensure categories exist
+    const existingCategories = await db.select().from(categories).limit(1);
+    if (existingCategories.length === 0) {
+      console.log("📝 Creating categories...");
+      
+      const categoryData = [
+        { name: "익명게시판", slug: "anonymous", description: "익명으로 자유롭게 이야기하는 공간" },
+        { name: "정보게시판", slug: "information", description: "유용한 비즈니스 정보 공유" },
+        { name: "질문/답변", slug: "qna", description: "궁금한 점을 질문하고 답변받는 공간" },
+        { name: "창업후기", slug: "startup-review", description: "창업 경험담과 노하우 공유" },
+        { name: "마케팅팁", slug: "marketing", description: "효과적인 마케팅 전략 공유" },
+        { name: "AI 활용", slug: "ai-utilization", description: "AI 기술 활용 사례 공유" },
+        { name: "디지털 전환", slug: "digital-transformation", description: "디지털 전환 성공 사례" },
+        { name: "세무/법무", slug: "legal", description: "세무와 법무 관련 정보" },
+        { name: "자유게시판", slug: "free", description: "자유로운 대화 공간" },
+      ];
+
+      for (const category of categoryData) {
+        try {
+          await db.insert(categories).values(category).onConflictDoNothing();
+        } catch (error) {
+          // Ignore category insertion errors
+        }
+      }
+      console.log("✅ Categories created");
+    }
+
     // Check if we already have posts
     const existingPosts = await db.select().from(posts).limit(1);
     if (existingPosts.length > 0) {
-      console.log("✅ Production data already exists, skipping seed");
+      console.log("✅ Production data already exists, skipping post seed");
       return;
     }
 
@@ -73,7 +100,7 @@ export async function seedProductionData() {
       }
     }
 
-    // Get categories
+    // Get categories (already created above)
     const allCategories = await db.select().from(categories);
     const categoryMap = Object.fromEntries(allCategories.map(c => [c.slug, c.id]));
 
