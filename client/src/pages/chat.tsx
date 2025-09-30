@@ -51,7 +51,7 @@ export default function Chat() {
 
   // Chat messages with auto-refresh
   const { data: messages = [], refetch: refetchMessages } = useQuery({
-    queryKey: ["/api/chat/rooms", roomId, "messages"],
+    queryKey: [`/api/chat/rooms/${roomId}/messages`, roomId],
     enabled: !!roomId && !!user,
     refetchInterval: 3000, // 3초마다 자동 새로고침
   });
@@ -66,7 +66,7 @@ export default function Chat() {
       setMessage("");
       // 즉시 메시지 목록 새로고침
       refetchMessages();
-      queryClient.invalidateQueries({ queryKey: ["/api/chat/rooms", roomId, "messages"] });
+      queryClient.invalidateQueries({ queryKey: [`/api/chat/rooms/${roomId}/messages`, roomId] });
     },
     onError: () => {
       toast({

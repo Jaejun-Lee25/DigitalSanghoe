@@ -44,7 +44,7 @@ export default function Messages() {
     createdAt: string;
     isRead: boolean;
   }>>({
-    queryKey: ["/api/messages", selectedConversation],
+    queryKey: [`/api/messages/conversations/${selectedConversation}`],
     enabled: !!selectedConversation && !!user,
   });
 
@@ -55,6 +55,9 @@ export default function Messages() {
     onSuccess: () => {
       setNewMessage("");
       queryClient.invalidateQueries({ queryKey: ["/api/messages"] });
+      if (selectedConversation) {
+        queryClient.invalidateQueries({ queryKey: [`/api/messages/conversations/${selectedConversation}`] });
+      }
       toast({
         title: "메시지가 전송되었습니다",
         description: "메시지가 성공적으로 전송되었습니다.",
@@ -78,6 +81,9 @@ export default function Messages() {
       setNewRecipient("");
       setMessageContent("");
       queryClient.invalidateQueries({ queryKey: ["/api/messages"] });
+      if (selectedConversation) {
+        queryClient.invalidateQueries({ queryKey: [`/api/messages/conversations/${selectedConversation}`] });
+      }
       toast({
         title: "새 메시지가 전송되었습니다",
         description: "메시지가 성공적으로 전송되었습니다.",

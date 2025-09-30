@@ -123,6 +123,28 @@ export default function AdminPage() {
     },
   });
 
+  // 사용자 차단 해제
+  const unbanUserMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      await apiRequest('POST', `/api/admin/users/${userId}/unban`, {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
+      setIsUserDialogOpen(false);
+      toast({
+        title: '차단 해제 완료',
+        description: '사용자 차단이 해제되었습니다.',
+      });
+    },
+    onError: () => {
+      toast({
+        title: '차단 해제 실패',
+        description: '사용자 차단 해제에 실패했습니다.',
+        variant: 'destructive',
+      });
+    },
+  });
+
   // 비밀번호 초기화
   const resetPasswordMutation = useMutation({
     mutationFn: async (userId: string) => {
@@ -451,15 +473,27 @@ export default function AdminPage() {
                     >
                       {selectedUser?.isVerified ? '이미 인증됨' : '인증 부여'}
                     </Button>
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      onClick={() => selectedUser && banUserMutation.mutate(selectedUser.id)}
-                      disabled={banUserMutation.isPending || selectedUser?.isBanned}
-                      data-testid="button-ban-user"
-                    >
-                      {selectedUser?.isBanned ? '이미 차단됨' : '계정 차단'}
-                    </Button>
+                    {selectedUser?.isBanned ? (
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={() => selectedUser && unbanUserMutation.mutate(selectedUser.id)}
+                        disabled={unbanUserMutation.isPending}
+                        data-testid="button-unban-user"
+                      >
+                        차단 해제
+                      </Button>
+                    ) : (
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={() => selectedUser && banUserMutation.mutate(selectedUser.id)}
+                        disabled={banUserMutation.isPending}
+                        data-testid="button-ban-user"
+                      >
+                        계정 차단
+                      </Button>
+                    )}
                     <Button 
                       variant="outline" 
                       size="sm" 

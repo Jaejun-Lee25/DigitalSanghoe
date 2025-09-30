@@ -27,7 +27,7 @@ import {
   type InsertChatMessage,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, sql, and, or, ilike } from "drizzle-orm";
+import { eq, desc, asc, sql, and, or, ilike } from "drizzle-orm";
 import { validatePassword } from "./auth";
 
 export interface IStorage {
@@ -68,6 +68,7 @@ export interface IStorage {
   
   // Message operations
   getUserMessages(userId: string): Promise<any[]>;
+  getConversationMessages(userId: string, participantId: string): Promise<any[]>;
   sendMessage(messageData: InsertPrivateMessage): Promise<PrivateMessage>;
   
   // Chat room operations
@@ -95,6 +96,7 @@ export interface IStorage {
   getReports(status: string, page: number, limit: number): Promise<any[]>;
   verifyUser(userId: string): Promise<void>;
   banUser(userId: string, reason: string): Promise<void>;
+  unbanUser(userId: string): Promise<void>;
   resetUserPassword(userId: string): Promise<string>;
 }
 
@@ -514,6 +516,33 @@ export class DatabaseStorage implements IStorage {
     return Array.from(conversationsMap.values());
   }
 
+  async getConversationMessages(userId: string, participantId: string): Promise<any[]> {
+    const messages = await db
+      .select({
+        id: privateMessages.id,
+        senderId: privateMessages.senderId,
+        content: privateMessages.content,
+        createdAt: privateMessages.createdAt,
+        isRead: privateMessages.isRead
+      })
+      .from(privateMessages)
+      .where(
+        or(
+          and(
+            eq(privateMessages.senderId, userId),
+            eq(privateMessages.receiverId, participantId)
+          ),
+          and(
+            eq(privateMessages.senderId, participantId),
+            eq(privateMessages.receiverId, userId)
+          )
+        )
+      )
+      .orderBy(asc(privateMessages.createdAt));
+    
+    return messages;
+  }
+
   async sendMessage(messageData: InsertPrivateMessage): Promise<PrivateMessage> {
     const [message] = await db
       .insert(privateMessages)
@@ -745,6 +774,17 @@ export class DatabaseStorage implements IStorage {
       .set({ 
         isBanned: true, 
         banReason: reason,
+        updatedAt: new Date() 
+      })
+      .where(eq(users.id, userId));
+  }
+
+  async unbanUser(userId: string): Promise<void> {
+    await db
+      .update(users)
+      .set({ 
+        isBanned: false, 
+        banReason: null,
         updatedAt: new Date() 
       })
       .where(eq(users.id, userId));

@@ -347,11 +347,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/messages', requireAuthCustom, async (req: any, res) => {
     try {
       const userId = req.user.id;
-      const messages = await storage.getUserMessages(userId);
-      res.json(messages);
+      const conversations = await storage.getUserMessages(userId);
+      res.json(conversations);
     } catch (error) {
       console.error("Error fetching messages:", error);
       res.status(500).json({ message: "Failed to fetch messages" });
+    }
+  });
+
+  app.get('/api/messages/conversations/:participantId', requireAuthCustom, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const participantId = req.params.participantId;
+      
+      const messages = await storage.getConversationMessages(userId, participantId);
+      res.json(messages);
+    } catch (error) {
+      console.error("Error fetching conversation messages:", error);
+      res.status(500).json({ message: "Failed to fetch conversation messages" });
     }
   });
 
@@ -569,6 +582,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error banning user:", error);
       res.status(500).json({ error: "사용자 차단에 실패했습니다" });
+    }
+  });
+
+  // 사용자 차단 해제
+  app.post('/api/admin/users/:userId/unban', requireAuthCustom, requireAdmin, async (req, res) => {
+    try {
+      await storage.unbanUser(req.params.userId);
+      res.json({ message: "사용자 차단이 해제되었습니다" });
+    } catch (error) {
+      console.error("Error unbanning user:", error);
+      res.status(500).json({ error: "사용자 차단 해제에 실패했습니다" });
     }
   });
 
