@@ -28,7 +28,7 @@ export default function Chat() {
   // Get chat rooms data
   const { data: chatRooms = [] } = useQuery<Array<{
     id: string;
-    name: string;
+    title: string;
     description: string;
     creatorId: string;
     createdAt: string;
@@ -78,7 +78,7 @@ export default function Chat() {
   });
 
   const createRoomMutation = useMutation({
-    mutationFn: async (data: { name: string; description: string }) => {
+    mutationFn: async (data: { title: string; description: string }) => {
       await apiRequest("POST", "/api/chat/rooms", data);
     },
     onSuccess: () => {
@@ -153,7 +153,7 @@ export default function Chat() {
                         취소
                       </Button>
                       <Button
-                        onClick={() => createRoomMutation.mutate({ name: newRoomName, description: newRoomDescription })}
+                        onClick={() => createRoomMutation.mutate({ title: newRoomName, description: newRoomDescription })}
                         disabled={!newRoomName.trim() || createRoomMutation.isPending}
                         data-testid="button-create-room"
                       >
@@ -187,7 +187,7 @@ export default function Chat() {
                             <Hash className="w-5 h-5 text-primary" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <h4 className="text-sm font-medium">{room.name}</h4>
+                            <h4 className="text-sm font-medium">{room.title}</h4>
                             <p className="text-xs text-muted-foreground truncate">
                               {room.description}
                             </p>
@@ -214,7 +214,7 @@ export default function Chat() {
                         <div>
                           <CardTitle className="flex items-center">
                             <Hash className="w-5 h-5 mr-2" />
-                            {selectedRoom.name}
+                            {selectedRoom.title}
                           </CardTitle>
                           <p className="text-sm text-muted-foreground mt-1">
                             {selectedRoom.description}
@@ -249,7 +249,7 @@ export default function Chat() {
                       </div>
                       <div className="flex space-x-2">
                         <Input
-                          placeholder={`#${selectedRoom.name}에 메시지 보내기...`}
+                          placeholder={`#${selectedRoom.title}에 메시지 보내기...`}
                           value={message}
                           onChange={(e) => setMessage(e.target.value)}
                           onKeyPress={(e) => {
