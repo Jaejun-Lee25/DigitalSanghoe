@@ -4,8 +4,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Users, FileText, MessageSquare, AlertTriangle, Activity, Database } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
+import { format } from 'date-fns';
+import { ko } from 'date-fns/locale';
 
 interface AdminStats {
   totalUsers: number;
@@ -22,6 +25,9 @@ interface User {
   firstName: string;
   lastName: string;
   nickname: string;
+  phone?: string;
+  birthYear?: number;
+  gender?: string;
   isAdmin: boolean;
   isVerified: boolean;
   isBanned: boolean;
@@ -50,6 +56,8 @@ interface PostReport {
 
 export default function AdminPage() {
   const [location] = useLocation();
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [isUserDialogOpen, setIsUserDialogOpen] = useState(false);
   
   // 관리자 통계 조회
   const { data: stats, isLoading: statsLoading } = useQuery<AdminStats>({
@@ -207,7 +215,15 @@ export default function AdminPage() {
                         {user.isAdmin && <Badge variant="destructive">관리자</Badge>}
                         {user.isVerified && <Badge variant="secondary">인증됨</Badge>}
                         {user.isBanned && <Badge variant="outline">차단됨</Badge>}
-                        <Button size="sm" variant="outline" data-testid={`button-manage-user-${user.id}`}>
+                        <Button 
+                          size="sm" 
+                          variant="outline" 
+                          onClick={() => {
+                            setSelectedUser(user);
+                            setIsUserDialogOpen(true);
+                          }}
+                          data-testid={`button-manage-user-${user.id}`}
+                        >
                           관리
                         </Button>
                       </div>
@@ -271,6 +287,105 @@ export default function AdminPage() {
             </CardContent>
           </Card>
         </TabsContent>
+
+        {/* 사용자 정보 Dialog */}
+        <Dialog open={isUserDialogOpen} onOpenChange={setIsUserDialogOpen}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>사용자 상세 정보</DialogTitle>
+            </DialogHeader>
+            {selectedUser && (
+              <div className="space-y-6">
+                {/* 기본 정보 */}
+                <div className="space-y-4">
+                  <h3 className="font-semibold text-lg">기본 정보</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-sm text-muted-foreground">이메일</p>
+                      <p className="font-medium" data-testid="dialog-user-email">{selectedUser.email}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">이름</p>
+                      <p className="font-medium" data-testid="dialog-user-name">
+                        {selectedUser.firstName} {selectedUser.lastName}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">닉네임</p>
+                      <p className="font-medium" data-testid="dialog-user-nickname">@{selectedUser.nickname || '미설정'}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">전화번호</p>
+                      <p className="font-medium" data-testid="dialog-user-phone">{selectedUser.phone || '미등록'}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">생년월일</p>
+                      <p className="font-medium" data-testid="dialog-user-birth">{selectedUser.birthYear || '미등록'}년생</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">성별</p>
+                      <p className="font-medium" data-testid="dialog-user-gender">
+                        {selectedUser.gender === 'male' ? '남성' : selectedUser.gender === 'female' ? '여성' : '미등록'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 활동 정보 */}
+                <div className="space-y-4">
+                  <h3 className="font-semibold text-lg">활동 정보</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-sm text-muted-foreground">활동 온도</p>
+                      <p className="font-medium text-lg" data-testid="dialog-user-score">
+                        {selectedUser.activityScore / 100}°C
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">가입일</p>
+                      <p className="font-medium" data-testid="dialog-user-created">
+                        {format(new Date(selectedUser.createdAt), 'yyyy년 MM월 dd일', { locale: ko })}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">마지막 활동</p>
+                      <p className="font-medium" data-testid="dialog-user-active">
+                        {format(new Date(selectedUser.lastActiveAt), 'yyyy년 MM월 dd일 HH:mm', { locale: ko })}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">계정 상태</p>
+                      <div className="flex gap-2 flex-wrap">
+                        {selectedUser.isAdmin && <Badge variant="destructive">관리자</Badge>}
+                        {selectedUser.isVerified && <Badge variant="secondary">인증됨</Badge>}
+                        {selectedUser.isBanned && <Badge variant="outline">차단됨</Badge>}
+                        {!selectedUser.isAdmin && !selectedUser.isVerified && !selectedUser.isBanned && (
+                          <Badge>일반회원</Badge>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 관리 작업 */}
+                <div className="space-y-4">
+                  <h3 className="font-semibold text-lg">관리 작업</h3>
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm" data-testid="button-verify-user">
+                      인증 부여
+                    </Button>
+                    <Button variant="outline" size="sm" data-testid="button-ban-user">
+                      계정 차단
+                    </Button>
+                    <Button variant="outline" size="sm" data-testid="button-reset-password">
+                      비밀번호 초기화
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
 
         {/* 데이터베이스 관리 탭 */}
         <TabsContent value="database" className="space-y-4">
