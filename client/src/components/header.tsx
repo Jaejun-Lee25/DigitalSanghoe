@@ -58,7 +58,7 @@ export default function Header() {
                 className="text-foreground hover:text-primary px-3 py-2 text-sm font-medium"
                 data-testid="nav-networking"
               >
-                채팅/네트워킹
+                네트워킹
               </button>
             </nav>
           </div>
