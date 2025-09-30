@@ -49,8 +49,9 @@ export default function PostDetail() {
     mutationFn: async (content: string) => {
       await apiRequest("POST", `/api/posts/${postId}/comments`, { content });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/posts", postId] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["/api/posts", postId] });
+      await queryClient.refetchQueries({ queryKey: ["/api/posts", postId] });
       setComment("");
       toast({
         title: "댓글이 작성되었습니다",

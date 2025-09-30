@@ -41,7 +41,7 @@ export const users = pgTable("users", {
   googleId: varchar("google_id"),
   twitterId: varchar("twitter_id"),
   // 활동 점수 (당근 온도 벤치마킹)
-  activityScore: integer("activity_score").default(36500), // 기본 36.5도
+  activityScore: integer("activity_score").default(3650), // 기본 36.5도
   isVerified: boolean("is_verified").default(false),
   isBanned: boolean("is_banned").default(false),
   isAdmin: boolean("is_admin").default(false), // 관리자 권한

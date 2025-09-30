@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { requireAuth as requireAuthCustom, getCurrentUser, hashPassword, validatePassword } from "./auth";
-import { insertPostSchema, insertCommentSchema, insertCategorySchema, insertPostReportSchema, insertPrivateMessageSchema } from "@shared/schema";
+import { insertPostSchema, insertCommentSchema, insertCategorySchema, insertPostReportSchema, insertPrivateMessageSchema, insertChatRoomSchema, insertChatMessageSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -371,6 +371,124 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post('/api/messages/new', requireAuthCustom, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const { recipientEmail, content } = req.body;
+      
+      // Find recipient by email
+      const recipient = await storage.getUserByEmail(recipientEmail);
+      if (!recipient) {
+        return res.status(404).json({ message: "사용자를 찾을 수 없습니다" });
+      }
+      
+      const messageData = insertPrivateMessageSchema.parse({
+        senderId: userId,
+        receiverId: recipient.id,
+        content
+      });
+      
+      const message = await storage.sendMessage(messageData);
+      res.json(message);
+    } catch (error) {
+      console.error("Error sending new message:", error);
+      res.status(500).json({ message: "Failed to send message" });
+    }
+  });
+
+  // Chat room routes
+  app.get('/api/chat/rooms', requireAuthCustom, async (req: any, res) => {
+    try {
+      const rooms = await storage.getChatRooms();
+      res.json(rooms);
+    } catch (error) {
+      console.error("Error fetching chat rooms:", error);
+      res.status(500).json({ message: "Failed to fetch chat rooms" });
+    }
+  });
+
+  app.post('/api/chat/rooms', requireAuthCustom, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const roomData = insertChatRoomSchema.parse({
+        ...req.body,
+        creatorId: userId
+      });
+      const room = await storage.createChatRoom(roomData);
+      res.json(room);
+    } catch (error) {
+      console.error("Error creating chat room:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid room data" });
+      }
+      res.status(500).json({ message: "Failed to create chat room" });
+    }
+  });
+
+  app.get('/api/chat/rooms/:roomId/messages', requireAuthCustom, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      // Check if user is a member of the room
+      const isMember = await storage.isRoomMember(req.params.roomId, userId);
+      if (!isMember) {
+        return res.status(403).json({ message: "채팅방 멤버만 메시지를 볼 수 있습니다" });
+      }
+      
+      const messages = await storage.getChatMessages(req.params.roomId);
+      res.json(messages);
+    } catch (error) {
+      console.error("Error fetching chat messages:", error);
+      res.status(500).json({ message: "Failed to fetch chat messages" });
+    }
+  });
+
+  app.post('/api/chat/rooms/:roomId/messages', requireAuthCustom, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      
+      // Check if user is a member of the room
+      const isMember = await storage.isRoomMember(req.params.roomId, userId);
+      if (!isMember) {
+        return res.status(403).json({ message: "채팅방 멤버만 메시지를 보낼 수 있습니다" });
+      }
+      
+      const messageData = insertChatMessageSchema.parse({
+        chatRoomId: req.params.roomId,
+        senderId: userId,
+        content: req.body.content
+      });
+      
+      const message = await storage.sendChatMessage(messageData);
+      res.json(message);
+    } catch (error) {
+      console.error("Error sending chat message:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid message data" });
+      }
+      res.status(500).json({ message: "Failed to send chat message" });
+    }
+  });
+
+  app.post('/api/chat/rooms/:roomId/join', requireAuthCustom, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const roomId = req.params.roomId;
+      
+      // Check if room exists and get room info
+      const room = await storage.getChatRoom(roomId);
+      if (!room) {
+        return res.status(404).json({ message: "채팅방을 찾을 수 없습니다" });
+      }
+      
+      // For now, allow joining all rooms (private room protection can be added later)
+      await storage.joinChatRoom(roomId, userId);
+      res.json({ message: "채팅방에 참여했습니다" });
+    } catch (error) {
+      console.error("Error joining chat room:", error);
+      res.status(500).json({ message: "Failed to join chat room" });
+    }
+  });
+
   // Stats route
   app.get('/api/stats', async (req, res) => {
     try {
@@ -428,6 +546,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching reports:", error);
       res.status(500).json({ error: "신고 목록 조회에 실패했습니다" });
+    }
+  });
+
+  // 사용자 인증 부여
+  app.post('/api/admin/users/:userId/verify', requireAuthCustom, requireAdmin, async (req, res) => {
+    try {
+      await storage.verifyUser(req.params.userId);
+      res.json({ message: "사용자 인증이 완료되었습니다" });
+    } catch (error) {
+      console.error("Error verifying user:", error);
+      res.status(500).json({ error: "사용자 인증에 실패했습니다" });
+    }
+  });
+
+  // 사용자 차단
+  app.post('/api/admin/users/:userId/ban', requireAuthCustom, requireAdmin, async (req, res) => {
+    try {
+      const { reason } = req.body;
+      await storage.banUser(req.params.userId, reason || '관리자에 의해 차단됨');
+      res.json({ message: "사용자가 차단되었습니다" });
+    } catch (error) {
+      console.error("Error banning user:", error);
+      res.status(500).json({ error: "사용자 차단에 실패했습니다" });
+    }
+  });
+
+  // 비밀번호 초기화
+  app.post('/api/admin/users/:userId/reset-password', requireAuthCustom, requireAdmin, async (req, res) => {
+    try {
+      const tempPassword = await storage.resetUserPassword(req.params.userId);
+      res.json({ message: "비밀번호가 초기화되었습니다", tempPassword });
+    } catch (error) {
+      console.error("Error resetting password:", error);
+      res.status(500).json({ error: "비밀번호 초기화에 실패했습니다" });
     }
   });
 

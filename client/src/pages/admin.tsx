@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -9,6 +9,8 @@ import { Users, FileText, MessageSquare, AlertTriangle, Activity, Database } fro
 import { Link, useLocation } from 'wouter';
 import { format } from 'date-fns';
 import { ko } from 'date-fns/locale';
+import { useToast } from '@/hooks/use-toast';
+import { apiRequest, queryClient } from '@/lib/queryClient';
 
 interface AdminStats {
   totalUsers: number;
@@ -58,6 +60,7 @@ export default function AdminPage() {
   const [location] = useLocation();
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [isUserDialogOpen, setIsUserDialogOpen] = useState(false);
+  const { toast } = useToast();
   
   // 관리자 통계 조회
   const { data: stats, isLoading: statsLoading } = useQuery<AdminStats>({
@@ -72,6 +75,74 @@ export default function AdminPage() {
   // 신고 목록 조회
   const { data: reports, isLoading: reportsLoading } = useQuery<PostReport[]>({
     queryKey: ['/api/admin/reports'],
+  });
+
+  // 사용자 인증 부여
+  const verifyUserMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      await apiRequest('POST', `/api/admin/users/${userId}/verify`, {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
+      setIsUserDialogOpen(false);
+      toast({
+        title: '인증 완료',
+        description: '사용자 인증이 완료되었습니다.',
+      });
+    },
+    onError: () => {
+      toast({
+        title: '인증 실패',
+        description: '사용자 인증에 실패했습니다.',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  // 사용자 차단
+  const banUserMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      await apiRequest('POST', `/api/admin/users/${userId}/ban`, {
+        reason: '관리자에 의해 차단됨',
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
+      setIsUserDialogOpen(false);
+      toast({
+        title: '차단 완료',
+        description: '사용자가 차단되었습니다.',
+      });
+    },
+    onError: () => {
+      toast({
+        title: '차단 실패',
+        description: '사용자 차단에 실패했습니다.',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  // 비밀번호 초기화
+  const resetPasswordMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      return await apiRequest('POST', `/api/admin/users/${userId}/reset-password`, {});
+    },
+    onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
+      setIsUserDialogOpen(false);
+      toast({
+        title: '비밀번호 초기화 완료',
+        description: `임시 비밀번호: ${data.tempPassword}`,
+      });
+    },
+    onError: () => {
+      toast({
+        title: '초기화 실패',
+        description: '비밀번호 초기화에 실패했습니다.',
+        variant: 'destructive',
+      });
+    },
   });
 
   if (statsLoading) {
@@ -371,13 +442,31 @@ export default function AdminPage() {
                 <div className="space-y-4">
                   <h3 className="font-semibold text-lg">관리 작업</h3>
                   <div className="flex gap-2">
-                    <Button variant="outline" size="sm" data-testid="button-verify-user">
-                      인증 부여
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={() => selectedUser && verifyUserMutation.mutate(selectedUser.id)}
+                      disabled={verifyUserMutation.isPending || selectedUser?.isVerified}
+                      data-testid="button-verify-user"
+                    >
+                      {selectedUser?.isVerified ? '이미 인증됨' : '인증 부여'}
                     </Button>
-                    <Button variant="outline" size="sm" data-testid="button-ban-user">
-                      계정 차단
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={() => selectedUser && banUserMutation.mutate(selectedUser.id)}
+                      disabled={banUserMutation.isPending || selectedUser?.isBanned}
+                      data-testid="button-ban-user"
+                    >
+                      {selectedUser?.isBanned ? '이미 차단됨' : '계정 차단'}
                     </Button>
-                    <Button variant="outline" size="sm" data-testid="button-reset-password">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={() => selectedUser && resetPasswordMutation.mutate(selectedUser.id)}
+                      disabled={resetPasswordMutation.isPending}
+                      data-testid="button-reset-password"
+                    >
                       비밀번호 초기화
                     </Button>
                   </div>

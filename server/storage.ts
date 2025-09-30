@@ -6,6 +6,9 @@ import {
   postLikes,
   postReports,
   privateMessages,
+  chatRooms,
+  chatRoomMembers,
+  chatMessages,
   type User,
   type UpsertUser,
   type Category,
@@ -18,6 +21,10 @@ import {
   type InsertPostReport,
   type PrivateMessage,
   type InsertPrivateMessage,
+  type ChatRoom,
+  type InsertChatRoom,
+  type ChatMessage,
+  type InsertChatMessage,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, sql, and, or, ilike } from "drizzle-orm";
@@ -63,6 +70,15 @@ export interface IStorage {
   getUserMessages(userId: string): Promise<any[]>;
   sendMessage(messageData: InsertPrivateMessage): Promise<PrivateMessage>;
   
+  // Chat room operations
+  getChatRooms(): Promise<ChatRoom[]>;
+  getChatRoom(roomId: string): Promise<ChatRoom | undefined>;
+  createChatRoom(roomData: InsertChatRoom): Promise<ChatRoom>;
+  getChatMessages(roomId: string): Promise<any[]>;
+  sendChatMessage(messageData: InsertChatMessage): Promise<ChatMessage>;
+  joinChatRoom(roomId: string, userId: string): Promise<void>;
+  isRoomMember(roomId: string, userId: string): Promise<boolean>;
+  
   // Stats
   getStats(): Promise<{ totalUsers: number; todayVisits: number; newPosts: number }>;
   
@@ -77,6 +93,9 @@ export interface IStorage {
   }>;
   getAllUsers(page: number, limit: number): Promise<User[]>;
   getReports(status: string, page: number, limit: number): Promise<any[]>;
+  verifyUser(userId: string): Promise<void>;
+  banUser(userId: string, reason: string): Promise<void>;
+  resetUserPassword(userId: string): Promise<string>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -464,6 +483,104 @@ export class DatabaseStorage implements IStorage {
       .returning();
     return message;
   }
+
+  // Chat room operations
+  async getChatRooms(): Promise<ChatRoom[]> {
+    const rooms = await db
+      .select()
+      .from(chatRooms)
+      .orderBy(desc(chatRooms.createdAt));
+    return rooms;
+  }
+
+  async getChatRoom(roomId: string): Promise<ChatRoom | undefined> {
+    const [room] = await db
+      .select()
+      .from(chatRooms)
+      .where(eq(chatRooms.id, roomId));
+    return room;
+  }
+
+  async createChatRoom(roomData: InsertChatRoom): Promise<ChatRoom> {
+    const [room] = await db
+      .insert(chatRooms)
+      .values(roomData)
+      .returning();
+    
+    // Automatically add creator as a member
+    await db
+      .insert(chatRoomMembers)
+      .values({
+        chatRoomId: room.id,
+        userId: room.creatorId,
+        joinedAt: new Date()
+      });
+    
+    return room;
+  }
+
+  async getChatMessages(roomId: string): Promise<any[]> {
+    const messages = await db
+      .select({
+        id: chatMessages.id,
+        content: chatMessages.content,
+        createdAt: chatMessages.createdAt,
+        senderId: chatMessages.senderId,
+        senderName: sql<string>`${users.firstName} || ' ' || ${users.lastName}`,
+        senderEmail: users.email,
+      })
+      .from(chatMessages)
+      .leftJoin(users, eq(chatMessages.senderId, users.id))
+      .where(eq(chatMessages.chatRoomId, roomId))
+      .orderBy(chatMessages.createdAt);
+    
+    return messages;
+  }
+
+  async sendChatMessage(messageData: InsertChatMessage): Promise<ChatMessage> {
+    const [message] = await db
+      .insert(chatMessages)
+      .values(messageData)
+      .returning();
+    return message;
+  }
+
+  async joinChatRoom(roomId: string, userId: string): Promise<void> {
+    // Check if already a member
+    const [existing] = await db
+      .select()
+      .from(chatRoomMembers)
+      .where(
+        and(
+          eq(chatRoomMembers.chatRoomId, roomId),
+          eq(chatRoomMembers.userId, userId)
+        )
+      );
+    
+    if (!existing) {
+      await db
+        .insert(chatRoomMembers)
+        .values({
+          chatRoomId: roomId,
+          userId: userId,
+          joinedAt: new Date()
+        });
+    }
+  }
+
+  async isRoomMember(roomId: string, userId: string): Promise<boolean> {
+    const [member] = await db
+      .select()
+      .from(chatRoomMembers)
+      .where(
+        and(
+          eq(chatRoomMembers.chatRoomId, roomId),
+          eq(chatRoomMembers.userId, userId)
+        )
+      );
+    
+    return !!member;
+  }
   
   // Stats
   async getStats(): Promise<{ totalUsers: number; todayVisits: number; newPosts: number }> {
@@ -554,38 +671,61 @@ export class DatabaseStorage implements IStorage {
   async getReports(status: string = 'all', page: number = 1, limit: number = 20): Promise<any[]> {
     const offset = (page - 1) * limit;
     
-    let query = db
+    const baseQuery = db
       .select({
         id: postReports.id,
         reason: postReports.reason,
         description: postReports.description,
         status: postReports.status,
         createdAt: postReports.createdAt,
-        post: {
-          id: posts.id,
-          title: posts.title,
-          author: {
-            nickname: sql<string>`post_author.nickname`,
-          }
-        },
-        reporter: {
-          nickname: sql<string>`reporter.nickname`,
-        }
+        postId: posts.id,
+        postTitle: posts.title,
       })
       .from(postReports)
       .leftJoin(posts, eq(postReports.postId, posts.id))
-      .leftJoin(users, eq(postReports.reporterId, users.id))
-      .leftJoin(sql`${users} as post_author`, eq(posts.authorId, sql`post_author.id`))
-      .leftJoin(sql`${users} as reporter`, eq(postReports.reporterId, sql`reporter.id`))
       .orderBy(desc(postReports.createdAt))
       .limit(limit)
       .offset(offset);
 
     if (status !== 'all') {
-      query = query.where(eq(postReports.status, status));
+      return await baseQuery.where(eq(postReports.status, status));
     }
 
-    return await query;
+    return await baseQuery;
+  }
+
+  async verifyUser(userId: string): Promise<void> {
+    await db
+      .update(users)
+      .set({ isVerified: true, updatedAt: new Date() })
+      .where(eq(users.id, userId));
+  }
+
+  async banUser(userId: string, reason: string): Promise<void> {
+    await db
+      .update(users)
+      .set({ 
+        isBanned: true, 
+        banReason: reason,
+        updatedAt: new Date() 
+      })
+      .where(eq(users.id, userId));
+  }
+
+  async resetUserPassword(userId: string): Promise<string> {
+    const tempPassword = Math.random().toString(36).slice(-8);
+    const { hashPassword } = await import("./auth");
+    const hashedPassword = await hashPassword(tempPassword);
+    
+    await db
+      .update(users)
+      .set({ 
+        password: hashedPassword,
+        updatedAt: new Date() 
+      })
+      .where(eq(users.id, userId));
+    
+    return tempPassword;
   }
 }
 
