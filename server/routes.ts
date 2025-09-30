@@ -85,10 +85,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Set session
       req.session!.userId = user.id;
+      console.log("🍪 로그인 세션 설정됨:", req.session.userId);
       
-      // Don't send password back
-      const { password: _, ...userWithoutPassword } = user;
-      res.json(userWithoutPassword);
+      // Explicitly save session to ensure cookie is set
+      req.session.save((err: any) => {
+        if (err) {
+          console.error("❌ 로그인 세션 저장 실패:", err);
+          return res.status(500).json({ error: "Failed to save session" });
+        }
+        
+        console.log("✅ 로그인 세션 저장 성공");
+        
+        // Don't send password back
+        const { password: _, ...userWithoutPassword } = user;
+        res.json(userWithoutPassword);
+      });
     } catch (error) {
       console.error("Login error:", error);
       if (error instanceof z.ZodError) {
