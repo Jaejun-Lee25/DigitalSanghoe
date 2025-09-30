@@ -130,6 +130,7 @@ export const chatRooms = pgTable("chat_rooms", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   title: varchar("title", { length: 200 }).notNull(),
   description: text("description"),
+  tags: text("tags").array().default(sql`'{}'::text[]`), // 채팅방 태그
   creatorId: varchar("creator_id").references(() => users.id, { onDelete: "cascade" }),
   isPrivate: boolean("is_private").default(false),
   password: varchar("password", { length: 100 }), // for private rooms

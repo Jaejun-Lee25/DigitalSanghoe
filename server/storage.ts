@@ -75,6 +75,8 @@ export interface IStorage {
   getChatRooms(): Promise<ChatRoom[]>;
   getChatRoom(roomId: string): Promise<ChatRoom | undefined>;
   createChatRoom(roomData: InsertChatRoom): Promise<ChatRoom>;
+  searchChatRooms(query: string): Promise<ChatRoom[]>;
+  updateChatRoomTags(roomId: string, tags: string[]): Promise<ChatRoom | undefined>;
   getChatMessages(roomId: string): Promise<any[]>;
   sendChatMessage(messageData: InsertChatMessage): Promise<ChatMessage>;
   joinChatRoom(roomId: string, userId: string): Promise<void>;
@@ -583,6 +585,30 @@ export class DatabaseStorage implements IStorage {
         joinedAt: new Date()
       });
     
+    return room;
+  }
+
+  async searchChatRooms(query: string): Promise<ChatRoom[]> {
+    const rooms = await db
+      .select()
+      .from(chatRooms)
+      .where(
+        or(
+          ilike(chatRooms.title, `%${query}%`),
+          ilike(chatRooms.description, `%${query}%`),
+          sql`${query} = ANY(${chatRooms.tags})`
+        )
+      )
+      .orderBy(desc(chatRooms.createdAt));
+    return rooms;
+  }
+
+  async updateChatRoomTags(roomId: string, tags: string[]): Promise<ChatRoom | undefined> {
+    const [room] = await db
+      .update(chatRooms)
+      .set({ tags, updatedAt: new Date() })
+      .where(eq(chatRooms.id, roomId))
+      .returning();
     return room;
   }
 

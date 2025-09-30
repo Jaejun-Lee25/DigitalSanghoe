@@ -3,7 +3,7 @@ import { useParams } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
-import { Send, Users, Settings, Plus, Hash } from "lucide-react";
+import { Send, Users, Settings, Plus, Hash, Share2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,21 +23,39 @@ export default function Chat() {
   const [message, setMessage] = useState("");
   const [newRoomName, setNewRoomName] = useState("");
   const [newRoomDescription, setNewRoomDescription] = useState("");
+  const [newRoomTags, setNewRoomTags] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
   const [isNewRoomDialogOpen, setIsNewRoomDialogOpen] = useState(false);
+  const [isSearching, setIsSearching] = useState(false);
 
   // Get chat rooms data
   const { data: chatRooms = [] } = useQuery<Array<{
     id: string;
     title: string;
     description: string;
+    tags?: string[];
     creatorId: string;
     createdAt: string;
   }>>({
     queryKey: ["/api/chat/rooms"],
-    enabled: !!user,
+    enabled: !!user && !isSearching,
   });
 
-  const selectedRoom = chatRooms.find((room: any) => room.id === roomId);
+  // Search chat rooms
+  const { data: searchResults = [] } = useQuery<Array<{
+    id: string;
+    title: string;
+    description: string;
+    tags?: string[];
+    creatorId: string;
+    createdAt: string;
+  }>>({
+    queryKey: [`/api/chat/rooms/search?q=${searchQuery}`],
+    enabled: !!user && isSearching && !!searchQuery.trim(),
+  });
+
+  const displayedRooms = isSearching ? searchResults : chatRooms;
+  const selectedRoom = displayedRooms.find((room: any) => room.id === roomId);
 
   // Join room when entering
   useEffect(() => {
@@ -51,7 +69,7 @@ export default function Chat() {
 
   // Chat messages with auto-refresh
   const { data: messages = [], refetch: refetchMessages } = useQuery({
-    queryKey: [`/api/chat/rooms/${roomId}/messages`, roomId],
+    queryKey: [`/api/chat/rooms/${roomId}/messages`],
     enabled: !!roomId && !!user,
     refetchInterval: 3000, // 3초마다 자동 새로고침
   });
@@ -66,7 +84,7 @@ export default function Chat() {
       setMessage("");
       // 즉시 메시지 목록 새로고침
       refetchMessages();
-      queryClient.invalidateQueries({ queryKey: [`/api/chat/rooms/${roomId}/messages`, roomId] });
+      queryClient.invalidateQueries({ queryKey: [`/api/chat/rooms/${roomId}/messages`] });
     },
     onError: () => {
       toast({
@@ -78,13 +96,14 @@ export default function Chat() {
   });
 
   const createRoomMutation = useMutation({
-    mutationFn: async (data: { title: string; description: string }) => {
+    mutationFn: async (data: { title: string; description: string; tags?: string[] }) => {
       await apiRequest("POST", "/api/chat/rooms", data);
     },
     onSuccess: () => {
       setIsNewRoomDialogOpen(false);
       setNewRoomName("");
       setNewRoomDescription("");
+      setNewRoomTags("");
       queryClient.invalidateQueries({ queryKey: ["/api/chat/rooms"] });
       toast({
         title: "채팅방이 생성되었습니다",
@@ -99,6 +118,32 @@ export default function Chat() {
       });
     }
   });
+
+  const handleShareRoom = async () => {
+    if (!selectedRoom) return;
+    const shareUrl = `${window.location.origin}/chat/${selectedRoom.id}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      toast({
+        title: "링크가 복사되었습니다",
+        description: "채팅방 링크가 클립보드에 복사되었습니다.",
+      });
+    } catch (err) {
+      toast({
+        title: "복사 실패",
+        description: "링크 복사에 실패했습니다.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleSearch = async () => {
+    if (!searchQuery.trim()) {
+      setIsSearching(false);
+      return;
+    }
+    setIsSearching(true);
+  };
 
   const handleSendMessage = () => {
     if (!message.trim() || !roomId) return;
@@ -148,12 +193,28 @@ export default function Chat() {
                         data-testid="input-room-description"
                       />
                     </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">태그</label>
+                      <Input
+                        placeholder="태그를 쉼표로 구분하여 입력 (예: 스타트업, 마케팅)"
+                        value={newRoomTags}
+                        onChange={(e) => setNewRoomTags(e.target.value)}
+                        data-testid="input-room-tags"
+                      />
+                    </div>
                     <div className="flex justify-end space-x-2">
                       <Button variant="outline" onClick={() => setIsNewRoomDialogOpen(false)}>
                         취소
                       </Button>
                       <Button
-                        onClick={() => createRoomMutation.mutate({ title: newRoomName, description: newRoomDescription })}
+                        onClick={() => {
+                          const tags = newRoomTags.split(',').map(t => t.trim()).filter(Boolean);
+                          createRoomMutation.mutate({ 
+                            title: newRoomName, 
+                            description: newRoomDescription,
+                            tags: tags.length > 0 ? tags : undefined
+                          });
+                        }}
                         disabled={!newRoomName.trim() || createRoomMutation.isPending}
                         data-testid="button-create-room"
                       >
@@ -170,10 +231,27 @@ export default function Chat() {
               <Card className="lg:col-span-1">
                 <CardHeader>
                   <CardTitle>채팅방 목록</CardTitle>
+                  <div className="mt-4 flex space-x-2">
+                    <Input
+                      placeholder="채팅방 검색..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onKeyPress={(e) => e.key === "Enter" && handleSearch()}
+                      data-testid="input-search-rooms"
+                    />
+                    <Button size="sm" onClick={handleSearch} data-testid="button-search">
+                      검색
+                    </Button>
+                    {isSearching && (
+                      <Button size="sm" variant="outline" onClick={() => { setIsSearching(false); setSearchQuery(""); }} data-testid="button-clear-search">
+                        취소
+                      </Button>
+                    )}
+                  </div>
                 </CardHeader>
                 <CardContent className="p-0">
                   <div className="space-y-1">
-                    {chatRooms.map((room: any) => (
+                    {displayedRooms.map((room: any) => (
                       <div
                         key={room.id}
                         onClick={() => window.location.href = `/chat/${room.id}`}
@@ -191,12 +269,15 @@ export default function Chat() {
                             <p className="text-xs text-muted-foreground truncate">
                               {room.description}
                             </p>
-                            <div className="flex items-center justify-between mt-1">
-                              <div className="flex items-center text-xs text-muted-foreground">
-                                <Hash className="w-3 h-3 mr-1" />
-                                채팅방
+                            {room.tags && room.tags.length > 0 && (
+                              <div className="flex flex-wrap gap-1 mt-1">
+                                {room.tags.slice(0, 2).map((tag: string, idx: number) => (
+                                  <Badge key={idx} variant="secondary" className="text-xs">
+                                    {tag}
+                                  </Badge>
+                                ))}
                               </div>
-                            </div>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -220,9 +301,11 @@ export default function Chat() {
                             {selectedRoom.description}
                           </p>
                         </div>
-                        <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-                          <Users className="w-4 h-4" />
-                          <span>채팅방</span>
+                        <div className="flex items-center space-x-2">
+                          <Button size="sm" variant="outline" onClick={handleShareRoom} data-testid="button-share-room">
+                            <Share2 className="w-4 h-4 mr-2" />
+                            공유
+                          </Button>
                         </div>
                       </div>
                     </CardHeader>

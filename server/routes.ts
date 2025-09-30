@@ -438,6 +438,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get('/api/chat/rooms/search', requireAuthCustom, async (req: any, res) => {
+    try {
+      const query = req.query.q as string;
+      if (!query) {
+        return res.status(400).json({ message: "검색어를 입력해주세요" });
+      }
+      const rooms = await storage.searchChatRooms(query);
+      res.json(rooms);
+    } catch (error) {
+      console.error("Error searching chat rooms:", error);
+      res.status(500).json({ message: "Failed to search chat rooms" });
+    }
+  });
+
+  app.patch('/api/chat/rooms/:roomId/tags', requireAuthCustom, async (req: any, res) => {
+    try {
+      const { tags } = req.body;
+      if (!Array.isArray(tags)) {
+        return res.status(400).json({ message: "태그는 배열이어야 합니다" });
+      }
+      const room = await storage.updateChatRoomTags(req.params.roomId, tags);
+      res.json(room);
+    } catch (error) {
+      console.error("Error updating chat room tags:", error);
+      res.status(500).json({ message: "Failed to update chat room tags" });
+    }
+  });
+
   app.get('/api/chat/rooms/:roomId/messages', requireAuthCustom, async (req: any, res) => {
     try {
       const userId = req.user.id;
