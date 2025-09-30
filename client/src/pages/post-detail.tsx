@@ -13,7 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Eye, MessageSquare, Heart, Edit, Trash2, Flag } from "lucide-react";
+import { ArrowLeft, Eye, MessageSquare, Heart, Edit, Trash2, Flag, Mail } from "lucide-react";
 import { useState } from "react";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
@@ -234,6 +234,18 @@ export default function PostDetail() {
                       <span data-testid="text-author">
                         {post.isAnonymous ? "익명" : post.author?.firstName || "알 수 없음"}
                       </span>
+                      {!post.isAnonymous && !isAuthor && post.authorId && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setLocation(`/messages?recipientId=${post.authorId}&recipientName=${post.author?.firstName || "사용자"}`)}
+                          className="h-6 px-2"
+                          data-testid="button-message-author"
+                        >
+                          <Mail className="w-3 h-3 mr-1" />
+                          메시지
+                        </Button>
+                      )}
                       <span data-testid="text-created-at">
                         {format(new Date(post.createdAt), "yyyy-MM-dd HH:mm", { locale: ko })}
                       </span>
@@ -402,6 +414,18 @@ export default function PostDetail() {
                           <span data-testid={`text-comment-author-${comment.id}`}>
                             {comment.isAnonymous ? "익명" : comment.author?.firstName || "알 수 없음"}
                           </span>
+                          {!comment.isAnonymous && user?.id !== comment.authorId && comment.authorId && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setLocation(`/messages?recipientId=${comment.authorId}&recipientName=${comment.author?.firstName || "사용자"}`)}
+                              className="h-5 px-1 text-xs"
+                              data-testid={`button-message-comment-author-${comment.id}`}
+                            >
+                              <Mail className="w-3 h-3 mr-1" />
+                              메시지
+                            </Button>
+                          )}
                           <span data-testid={`text-comment-date-${comment.id}`}>
                             {format(new Date(comment.createdAt), "yyyy-MM-dd HH:mm", { locale: ko })}
                           </span>

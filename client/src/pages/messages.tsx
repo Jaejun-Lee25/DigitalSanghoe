@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
 import { Send, Plus, Search } from "lucide-react";
@@ -18,11 +19,28 @@ import Sidebar from "@/components/sidebar";
 export default function Messages() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const [location, setLocation] = useLocation();
   const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
   const [newMessage, setNewMessage] = useState("");
   const [newRecipient, setNewRecipient] = useState("");
+  const [newRecipientId, setNewRecipientId] = useState("");
   const [messageContent, setMessageContent] = useState("");
   const [isNewMessageDialogOpen, setIsNewMessageDialogOpen] = useState(false);
+
+  // URL 파라미터 확인
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const recipientId = params.get("recipientId");
+    const recipientName = params.get("recipientName");
+    
+    if (recipientId && recipientName) {
+      setNewRecipientId(recipientId);
+      setNewRecipient(recipientName);
+      setIsNewMessageDialogOpen(true);
+      // URL 파라미터 제거
+      window.history.replaceState({}, "", "/messages");
+    }
+  }, []);
 
   // Get conversations data  
   const { data: conversations = [] } = useQuery<Array<{
@@ -122,9 +140,10 @@ export default function Messages() {
                     <div className="space-y-2">
                       <label className="text-sm font-medium">받는 사람</label>
                       <Input
-                        placeholder="이메일 주소를 입력하세요"
+                        placeholder={newRecipientId ? "" : "이메일 주소를 입력하세요"}
                         value={newRecipient}
                         onChange={(e) => setNewRecipient(e.target.value)}
+                        disabled={!!newRecipientId}
                         data-testid="input-recipient"
                       />
                     </div>
@@ -138,12 +157,27 @@ export default function Messages() {
                       />
                     </div>
                     <div className="flex justify-end space-x-2">
-                      <Button variant="outline" onClick={() => setIsNewMessageDialogOpen(false)}>
+                      <Button variant="outline" onClick={() => {
+                        setIsNewMessageDialogOpen(false);
+                        setNewRecipientId("");
+                        setNewRecipient("");
+                        setMessageContent("");
+                      }}>
                         취소
                       </Button>
                       <Button
-                        onClick={() => newMessageMutation.mutate({ recipientEmail: newRecipient, content: messageContent })}
-                        disabled={!newRecipient || !messageContent.trim() || newMessageMutation.isPending}
+                        onClick={() => {
+                          if (newRecipientId) {
+                            sendMessageMutation.mutate({ recipientId: newRecipientId, content: messageContent });
+                            setIsNewMessageDialogOpen(false);
+                            setNewRecipientId("");
+                            setNewRecipient("");
+                            setMessageContent("");
+                          } else {
+                            newMessageMutation.mutate({ recipientEmail: newRecipient, content: messageContent });
+                          }
+                        }}
+                        disabled={!newRecipient || !messageContent.trim() || (newRecipientId ? sendMessageMutation.isPending : newMessageMutation.isPending)}
                         data-testid="button-send-new-message"
                       >
                         전송
