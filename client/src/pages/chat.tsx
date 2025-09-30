@@ -77,10 +77,11 @@ export default function Chat() {
 
   const selectedRoom = chatRooms.find((room: any) => room.id === roomId);
 
-  // Mock chat messages
-  const { data: messages = [] } = useQuery({
+  // Mock chat messages with auto-refresh
+  const { data: messages = [], refetch: refetchMessages } = useQuery({
     queryKey: ["/api/chat/rooms", roomId, "messages"],
     enabled: !!roomId,
+    refetchInterval: 3000, // 3초마다 자동 새로고침
     queryFn: () => Promise.resolve([
       {
         id: "1",
@@ -114,6 +115,8 @@ export default function Chat() {
     },
     onSuccess: () => {
       setMessage("");
+      // 즉시 메시지 목록 새로고침
+      refetchMessages();
       queryClient.invalidateQueries({ queryKey: ["/api/chat/rooms", roomId, "messages"] });
     },
     onError: () => {
