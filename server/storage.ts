@@ -468,12 +468,50 @@ export class DatabaseStorage implements IStorage {
   // Message operations
   async getUserMessages(userId: string): Promise<any[]> {
     const messages = await db
-      .select()
+      .select({
+        id: privateMessages.id,
+        senderId: privateMessages.senderId,
+        receiverId: privateMessages.receiverId,
+        content: privateMessages.content,
+        createdAt: privateMessages.createdAt,
+        isRead: privateMessages.isRead,
+        senderName: users.username,
+        receiverName: sql<string>`receiver.username`.as('receiverName')
+      })
       .from(privateMessages)
+      .leftJoin(users, eq(privateMessages.senderId, users.id))
+      .leftJoin(sql`users as receiver`, sql`${privateMessages.receiverId} = receiver.id`)
       .where(or(eq(privateMessages.senderId, userId), eq(privateMessages.receiverId, userId)))
       .orderBy(desc(privateMessages.createdAt));
     
-    return messages;
+    // Group messages by conversation partner
+    const conversationsMap = new Map<string, any>();
+    
+    for (const message of messages) {
+      const partnerId = message.senderId === userId ? message.receiverId : message.senderId;
+      const partnerName = message.senderId === userId ? message.receiverName : message.senderName;
+      
+      if (!conversationsMap.has(partnerId)) {
+        conversationsMap.set(partnerId, {
+          id: partnerId,
+          participantId: partnerId,
+          participantName: partnerName || '알 수 없음',
+          lastMessage: message.content,
+          lastMessageTime: message.createdAt,
+          unreadCount: 0
+        });
+      }
+      
+      // Count unread messages
+      if (message.receiverId === userId && !message.isRead) {
+        const conv = conversationsMap.get(partnerId);
+        if (conv) {
+          conv.unreadCount++;
+        }
+      }
+    }
+    
+    return Array.from(conversationsMap.values());
   }
 
   async sendMessage(messageData: InsertPrivateMessage): Promise<PrivateMessage> {
