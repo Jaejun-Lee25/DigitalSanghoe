@@ -177,7 +177,7 @@ export default function Messages() {
                             newMessageMutation.mutate({ recipientEmail: newRecipient, content: messageContent });
                           }
                         }}
-                        disabled={!newRecipient || !messageContent.trim() || (newRecipientId ? sendMessageMutation.isPending : newMessageMutation.isPending)}
+                        disabled={!messageContent.trim() || (!newRecipientId && !newRecipient) || (newRecipientId ? sendMessageMutation.isPending : newMessageMutation.isPending)}
                         data-testid="button-send-new-message"
                       >
                         전송

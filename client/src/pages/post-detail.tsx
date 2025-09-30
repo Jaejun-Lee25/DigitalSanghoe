@@ -238,7 +238,7 @@ export default function PostDetail() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => setLocation(`/messages?recipientId=${post.authorId}&recipientName=${post.author?.firstName || "사용자"}`)}
+                          onClick={() => setLocation(`/messages?recipientId=${encodeURIComponent(post.authorId)}&recipientName=${encodeURIComponent(post.author?.firstName || "사용자")}`)}
                           className="h-6 px-2"
                           data-testid="button-message-author"
                         >
@@ -418,7 +418,7 @@ export default function PostDetail() {
                             <Button
                               variant="ghost"
                               size="sm"
-                              onClick={() => setLocation(`/messages?recipientId=${comment.authorId}&recipientName=${comment.author?.firstName || "사용자"}`)}
+                              onClick={() => setLocation(`/messages?recipientId=${encodeURIComponent(comment.authorId)}&recipientName=${encodeURIComponent(comment.author?.firstName || "사용자")}`)}
                               className="h-5 px-1 text-xs"
                               data-testid={`button-message-comment-author-${comment.id}`}
                             >

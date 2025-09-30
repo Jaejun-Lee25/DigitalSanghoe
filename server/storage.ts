@@ -479,8 +479,8 @@ export class DatabaseStorage implements IStorage {
         content: privateMessages.content,
         createdAt: privateMessages.createdAt,
         isRead: privateMessages.isRead,
-        senderName: sql<string>`sender.name`.as('senderName'),
-        receiverName: sql<string>`receiver.name`.as('receiverName')
+        senderName: sql<string>`sender.first_name`.as('senderName'),
+        receiverName: sql<string>`receiver.first_name`.as('receiverName')
       })
       .from(privateMessages)
       .leftJoin(sql`users as sender`, sql`${privateMessages.senderId} = sender.id`)
