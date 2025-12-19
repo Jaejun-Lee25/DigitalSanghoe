@@ -1,0 +1,479 @@
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>대표님닷컴 - 디지털 상공인 커뮤니티</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    border: "var(--border)",
+                    input: "var(--input)",
+                    ring: "var(--ring)",
+                },
+                fontFamily: {
+                    sans: ["Noto Sans KR", "sans-serif"],
+                }
+            },
+        }
+    };
+    </script>
+    <style>
+        :root {
+            --background: hsl(210 40% 98%);
+            --foreground: hsl(222.2 84% 4.9%);
+            --card: hsl(0 0% 100%);
+            --card-foreground: hsl(222.2 84% 4.9%);
+            --primary: hsl(174 72% 56%);
+            --primary-foreground: hsl(0 0% 100%);
+            --secondary: hsl(174 32% 92%);
+            --secondary-foreground: hsl(222.2 47.4% 11.2%);
+            --muted: hsl(210 40% 96%);
+            --muted-foreground: hsl(215.4 16.3% 46.9%);
+            --accent: hsl(174 44% 85%);
+            --accent-foreground: hsl(222.2 47.4% 11.2%);
+            --border: hsl(214.3 31.8% 91.4%);
+            --input: hsl(214.3 31.8% 91.4%);
+            --ring: hsl(174 72% 56%);
+            --radius: 0.5rem;
+        }
+        
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+        
+        .board-row:hover {
+            background-color: var(--accent);
+        }
+        
+        .category-active {
+            background-color: var(--primary);
+            color: var(--primary-foreground);
+        }
+    </style>
+</head>
+<body class="bg-background text-foreground">
+    <!-- @COMPONENT: Header [Navigation and user controls] -->
+    <header class="bg-card shadow-sm border-b border-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-8">
+                    <div class="flex-shrink-0">
+                        <h1 class="text-2xl font-bold text-primary">대표님닷컴</h1>
+                        <p class="text-xs text-muted-foreground">디지털 상공인 커뮤니티</p>
+                    </div>
+                    
+                    <nav class="hidden md:flex space-x-6">
+                        <a href="#" class="text-foreground hover:text-primary px-3 py-2 text-sm font-medium">홈</a>
+                        <a href="#" class="text-primary px-3 py-2 text-sm font-medium border-b-2 border-primary">게시판</a>
+                        <a href="#" class="text-foreground hover:text-primary px-3 py-2 text-sm font-medium">정보공유</a>
+                        <a href="#" class="text-foreground hover:text-primary px-3 py-2 text-sm font-medium">네트워킹</a>
+                        <a href="#" class="text-foreground hover:text-primary px-3 py-2 text-sm font-medium">채용정보</a>
+                    </nav>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="hidden md:block">
+                        <div class="relative">
+                            <input type="text" placeholder="검색어를 입력하세요..." 
+                                   class="w-64 px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-primary bg-background text-sm">
+                            <i class="fas fa-search absolute right-3 top-3 text-muted-foreground"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2">
+                        <button class="bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary/90">
+                            로그인
+                        </button>
+                        <button class="bg-secondary text-secondary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:bg-secondary/80">
+                            회원가입
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            
+            <!-- @COMPONENT: Sidebar [Categories and navigation] -->
+            <div class="lg:col-span-1">
+                <div class="bg-card rounded-lg shadow-sm border border-border p-4 mb-6">
+                    <h3 class="font-semibold text-foreground mb-4">게시판 카테고리</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="category-active block px-3 py-2 rounded text-sm">전체게시판</a></li>
+                        <li><a href="#" class="block px-3 py-2 rounded text-sm text-foreground hover:bg-accent">익명게시판</a></li>
+                        <li><a href="#" class="block px-3 py-2 rounded text-sm text-foreground hover:bg-accent">정보게시판</a></li>
+                        <li><a href="#" class="block px-3 py-2 rounded text-sm text-foreground hover:bg-accent">질문/답변</a></li>
+                        <li><a href="#" class="block px-3 py-2 rounded text-sm text-foreground hover:bg-accent">창업후기</a></li>
+                        <li><a href="#" class="block px-3 py-2 rounded text-sm text-foreground hover:bg-accent">마케팅팁</a></li>
+                        <li><a href="#" class="block px-3 py-2 rounded text-sm text-foreground hover:bg-accent">세무/법무</a></li>
+                        <li><a href="#" class="block px-3 py-2 rounded text-sm text-foreground hover:bg-accent">자유게시판</a></li>
+                    </ul>
+                </div>
+
+                <div class="bg-card rounded-lg shadow-sm border border-border p-4 mb-6">
+                    <h3 class="font-semibold text-foreground mb-4">인기 태그</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-2 py-1 bg-accent text-accent-foreground rounded text-xs">#온라인쇼핑몰</span>
+                        <span class="px-2 py-1 bg-accent text-accent-foreground rounded text-xs">#마케팅</span>
+                        <span class="px-2 py-1 bg-accent text-accent-foreground rounded text-xs">#창업</span>
+                        <span class="px-2 py-1 bg-accent text-accent-foreground rounded text-xs">#네이버</span>
+                        <span class="px-2 py-1 bg-accent text-accent-foreground rounded text-xs">#SNS</span>
+                        <span class="px-2 py-1 bg-accent text-accent-foreground rounded text-xs">#세금</span>
+                    </div>
+                </div>
+
+                <div class="bg-card rounded-lg shadow-sm border border-border p-4">
+                    <h3 class="font-semibold text-foreground mb-4">오늘의 통계</h3>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-muted-foreground">전체 회원</span>
+                            <span class="font-medium" data-mock="true">15,432명</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-muted-foreground">오늘 방문</span>
+                            <span class="font-medium" data-mock="true">1,256명</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-muted-foreground">새 글</span>
+                            <span class="font-medium" data-mock="true">89개</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: Sidebar -->
+
+            <!-- @COMPONENT: MainContent [Post listings and board interface] -->
+            <div class="lg:col-span-3">
+                <div class="bg-card rounded-lg shadow-sm border border-border">
+                    <div class="border-b border-border p-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-xl font-bold text-foreground">전체게시판</h2>
+                            <button class="bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary/90">
+                                <i class="fas fa-pen mr-2"></i>글쓰기
+                            </button>
+                        </div>
+                        
+                        <div class="flex items-center space-x-4 mt-4">
+                            <select class="px-3 py-2 border border-border rounded bg-background text-sm">
+                                <option>전체</option>
+                                <option>제목</option>
+                                <option>내용</option>
+                                <option>작성자</option>
+                            </select>
+                            
+                            <div class="flex-1 max-w-md">
+                                <div class="relative">
+                                    <input type="text" placeholder="검색어를 입력하세요" 
+                                           class="w-full px-4 py-2 border border-border rounded focus:ring-2 focus:ring-ring focus:border-primary bg-background text-sm">
+                                    <button class="absolute right-2 top-2 text-muted-foreground hover:text-primary">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Board List Header -->
+                    <div class="hidden md:block">
+                        <div class="grid grid-cols-12 gap-4 p-4 bg-muted text-sm font-medium text-muted-foreground border-b border-border">
+                            <div class="col-span-1">번호</div>
+                            <div class="col-span-1">카테고리</div>
+                            <div class="col-span-6">제목</div>
+                            <div class="col-span-2">작성자</div>
+                            <div class="col-span-1">조회</div>
+                            <div class="col-span-1">날짜</div>
+                        </div>
+                    </div>
+
+                    <!-- @MAP: posts.map(post => ( -->
+                    <!-- Post Row 1 - Notice -->
+                    <div class="board-row grid grid-cols-12 gap-4 p-4 border-b border-border text-sm hover:bg-accent transition-colors">
+                        <div class="col-span-1">
+                            <span class="bg-red-500 text-white px-2 py-1 rounded text-xs">공지</span>
+                        </div>
+                        <div class="col-span-1">
+                            <span class="text-primary font-medium">정보</span>
+                        </div>
+                        <div class="col-span-6">
+                            <a href="#" class="text-foreground hover:text-primary font-medium" data-mock="true">
+                                [필독] 대표님닷컴 이용수칙 및 가이드라인 안내
+                            </a>
+                            <span class="text-red-500 ml-1">[12]</span>
+                        </div>
+                        <div class="col-span-2 text-muted-foreground" data-mock="true">관리자</div>
+                        <div class="col-span-1 text-muted-foreground" data-mock="true">2,341</div>
+                        <div class="col-span-1 text-muted-foreground" data-mock="true">01-15</div>
+                    </div>
+
+                    <!-- Post Row 2 -->
+                    <div class="board-row grid grid-cols-12 gap-4 p-4 border-b border-border text-sm hover:bg-accent transition-colors">
+                        <div class="col-span-1 text-muted-foreground" data-mock="true">1247</div>
+                        <div class="col-span-1">
+                            <span class="text-blue-600 font-medium">질문</span>
+                        </div>
+                        <div class="col-span-6">
+                            <a href="#" class="text-foreground hover:text-primary" data-mock="true">
+                                온라인 쇼핑몰 창업 시 꼭 알아야 할 세무처리 방법이 궁금합니다
+                            </a>
+                            <span class="text-red-500 ml-1">[3]</span>
+                            <i class="fas fa-image text-muted-foreground ml-2"></i>
+                        </div>
+                        <div class="col-span-2 text-muted-foreground" data-mock="true">창업꿈나무</div>
+                        <div class="col-span-1 text-muted-foreground" data-mock="true">128</div>
+                        <div class="col-span-1 text-muted-foreground" data-mock="true">13:42</div>
+                    </div>
+
+                    <!-- Post Row 3 -->
+                    <div class="board-row grid grid-cols-12 gap-4 p-4 border-b border-border text-sm hover:bg-accent transition-colors">
+                        <div class="col-span-1 text-muted-foreground" data-mock="true">1246</div>
+                        <div class="col-span-1">
+                            <span class="text-green-600 font-medium">후기</span>
+                        </div>
+                        <div class="col-span-6">
+                            <a href="#" class="text-foreground hover:text-primary" data-mock="true">
+                                스마트스토어 운영 6개월 후기 (매출, 마케팅 전략 공유)
+                            </a>
+                            <span class="text-red-500 ml-1">[15]</span>
+                            <span class="bg-primary text-primary-foreground px-1 rounded text-xs ml-2">HOT</span>
+                        </div>
+                        <div class="col-span-2 text-muted-foreground" data-mock="true">성공CEO</div>
+                        <div class="col-span-1 text-muted-foreground" data-mock="true">456</div>
+                        <div class="col-span-1 text-muted-foreground" data-mock="true">12:15</div>
+                    </div>
+
+                    <!-- Post Row 4 -->
+                    <div class="board-row grid grid-cols-12 gap-4 p-4 border-b border-border text-sm hover:bg-accent transition-colors">
+                        <div class="col-span-1 text-muted-foreground" data-mock="true">1245</div>
+                        <div class="col-span-1">
+                            <span class="text-purple-600 font-medium">익명</span>
+                        </div>
+                        <div class="col-span-6">
+                            <a href="#" class="text-foreground hover:text-primary" data-mock="true">
+                                직원 고용 시 4대보험 가입 절차가 너무 복잡해요 ㅠㅠ
+                            </a>
+                            <span class="text-red-500 ml-1">[7]</span>
+                        </div>
+                        <div class="col-span-2 text-muted-foreground" data-mock="true">익명123***</div>
+                        <div class="col-span-1 text-muted-foreground" data-mock="true">89</div>
+                        <div class="col-span-1 text-muted-foreground" data-mock="true">11:30</div>
+                    </div>
+
+                    <!-- Post Row 5 -->
+                    <div class="board-row grid grid-cols-12 gap-4 p-4 border-b border-border text-sm hover:bg-accent transition-colors">
+                        <div class="col-span-1 text-muted-foreground" data-mock="true">1244</div>
+                        <div class="col-span-1">
+                            <span class="text-orange-600 font-medium">팁</span>
+                        </div>
+                        <div class="col-span-6">
+                            <a href="#" class="text-foreground hover:text-primary" data-mock="true">
+                                인스타그램 마케팅으로 매출 300% 늘린 실전 노하우 공유
+                            </a>
+                            <span class="text-red-500 ml-1">[22]</span>
+                            <i class="fas fa-thumbs-up text-primary ml-2"></i>
+                        </div>
+                        <div class="col-span-2 text-muted-foreground" data-mock="true">마케팅왕</div>
+                        <div class="col-span-1 text-muted-foreground" data-mock="true">1,203</div>
+                        <div class="col-span-1 text-muted-foreground" data-mock="true">10:45</div>
+                    </div>
+
+                    <!-- Additional posts continue... -->
+                    <div class="board-row grid grid-cols-12 gap-4 p-4 border-b border-border text-sm hover:bg-accent transition-colors">
+                        <div class="col-span-1 text-muted-foreground" data-mock="true">1243</div>
+                        <div class="col-span-1">
+                            <span class="text-indigo-600 font-medium">정보</span>
+                        </div>
+                        <div class="col-span-6">
+                            <a href="#" class="text-foreground hover:text-primary" data-mock="true">
+                                2024년 소상공인 지원사업 총정리 (신청 마감일 포함)
+                            </a>
+                            <span class="text-red-500 ml-1">[8]</span>
+                        </div>
+                        <div class="col-span-2 text-muted-foreground" data-mock="true">정보왕</div>
+                        <div class="col-span-1 text-muted-foreground" data-mock="true">567</div>
+                        <div class="col-span-1 text-muted-foreground" data-mock="true">09:22</div>
+                    </div>
+
+                    <div class="board-row grid grid-cols-12 gap-4 p-4 border-b border-border text-sm hover:bg-accent transition-colors">
+                        <div class="col-span-1 text-muted-foreground" data-mock="true">1242</div>
+                        <div class="col-span-1">
+                            <span class="text-red-600 font-medium">긴급</span>
+                        </div>
+                        <div class="col-span-6">
+                            <a href="#" class="text-foreground hover:text-primary" data-mock="true">
+                                네이버 상위노출 업체 사기 당했습니다... 주의하세요!
+                            </a>
+                            <span class="text-red-500 ml-1">[31]</span>
+                        </div>
+                        <div class="col-span-2 text-muted-foreground" data-mock="true">피해자1</div>
+                        <div class="col-span-1 text-muted-foreground" data-mock="true">892</div>
+                        <div class="col-span-1 text-muted-foreground" data-mock="true">어제</div>
+                    </div>
+                    <!-- @END_MAP )) -->
+
+                    <!-- Pagination -->
+                    <div class="p-4 border-t border-border">
+                        <div class="flex items-center justify-center space-x-2">
+                            <button class="px-3 py-2 border border-border rounded hover:bg-accent text-sm">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button class="px-3 py-2 bg-primary text-primary-foreground rounded text-sm">1</button>
+                            <button class="px-3 py-2 border border-border rounded hover:bg-accent text-sm">2</button>
+                            <button class="px-3 py-2 border border-border rounded hover:bg-accent text-sm">3</button>
+                            <button class="px-3 py-2 border border-border rounded hover:bg-accent text-sm">4</button>
+                            <button class="px-3 py-2 border border-border rounded hover:bg-accent text-sm">5</button>
+                            <span class="px-2 text-muted-foreground">...</span>
+                            <button class="px-3 py-2 border border-border rounded hover:bg-accent text-sm">15</button>
+                            <button class="px-3 py-2 border border-border rounded hover:bg-accent text-sm">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Popular Posts Widget -->
+                <div class="mt-6 bg-card rounded-lg shadow-sm border border-border">
+                    <div class="p-4 border-b border-border">
+                        <h3 class="text-lg font-semibold text-foreground">인기글 TOP 5</h3>
+                    </div>
+                    <div class="p-4">
+                        <div class="space-y-3">
+                            <div class="flex items-center space-x-3" data-mock="true">
+                                <span class="w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center text-xs font-bold">1</span>
+                                <a href="#" class="flex-1 text-foreground hover:text-primary text-sm">온라인 사업자등록 A부터 Z까지 완벽 가이드</a>
+                                <span class="text-xs text-muted-foreground">👍 156</span>
+                            </div>
+                            <div class="flex items-center space-x-3" data-mock="true">
+                                <span class="w-6 h-6 bg-orange-500 text-white rounded-full flex items-center justify-center text-xs font-bold">2</span>
+                                <a href="#" class="flex-1 text-foreground hover:text-primary text-sm">카카오톡 채널 운영으로 매출 2배 늘리기</a>
+                                <span class="text-xs text-muted-foreground">👍 142</span>
+                            </div>
+                            <div class="flex items-center space-x-3" data-mock="true">
+                                <span class="w-6 h-6 bg-yellow-500 text-white rounded-full flex items-center justify-center text-xs font-bold">3</span>
+                                <a href="#" class="flex-1 text-foreground hover:text-primary text-sm">종합소득세 신고 꿀팁 (절세 방법 포함)</a>
+                                <span class="text-xs text-muted-foreground">👍 128</span>
+                            </div>
+                            <div class="flex items-center space-x-3" data-mock="true">
+                                <span class="w-6 h-6 bg-green-500 text-white rounded-full flex items-center justify-center text-xs font-bold">4</span>
+                                <a href="#" class="flex-1 text-foreground hover:text-primary text-sm">직원 채용 시 알아야 할 법적 의무사항</a>
+                                <span class="text-xs text-muted-foreground">👍 98</span>
+                            </div>
+                            <div class="flex items-center space-x-3" data-mock="true">
+                                <span class="w-6 h-6 bg-blue-500 text-white rounded-full flex items-center justify-center text-xs font-bold">5</span>
+                                <a href="#" class="flex-1 text-foreground hover:text-primary text-sm">배송비 최적화로 경쟁력 높이기</a>
+                                <span class="text-xs text-muted-foreground">👍 87</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: MainContent -->
+        </div>
+    </div>
+
+    <!-- @COMPONENT: Footer [Site information and links] -->
+    <footer class="bg-muted mt-12 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="font-bold text-foreground mb-4">대표님닷컴</h3>
+                    <p class="text-muted-foreground text-sm mb-4">
+                        디지털 상공인들을 위한 전문 커뮤니티<br>
+                        함께 성장하는 비즈니스 네트워크
+                    </p>
+                    <div class="flex space-x-4">
+                        <i class="fab fa-facebook text-muted-foreground hover:text-primary cursor-pointer"></i>
+                        <i class="fab fa-twitter text-muted-foreground hover:text-primary cursor-pointer"></i>
+                        <i class="fab fa-instagram text-muted-foreground hover:text-primary cursor-pointer"></i>
+                        <i class="fab fa-youtube text-muted-foreground hover:text-primary cursor-pointer"></i>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-foreground mb-4">바로가기</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="text-muted-foreground hover:text-primary">이용약관</a></li>
+                        <li><a href="#" class="text-muted-foreground hover:text-primary">개인정보처리방침</a></li>
+                        <li><a href="#" class="text-muted-foreground hover:text-primary">운영정책</a></li>
+                        <li><a href="#" class="text-muted-foreground hover:text-primary">고객센터</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-foreground mb-4">문의</h4>
+                    <ul class="space-y-2 text-sm text-muted-foreground">
+                        <li>이메일: contact@daepyonim.com</li>
+                        <li>전화: 1588-0000</li>
+                        <li>운영시간: 평일 09:00-18:00</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-border mt-8 pt-6 text-center">
+                <p class="text-muted-foreground text-sm">
+                    Copyright © 2024 대표님닷컴. All rights reserved.
+                </p>
+            </div>
+        </div>
+    </footer>
+    <!-- @END_COMPONENT: Footer -->
+
+    <!-- Mobile Menu Toggle Script -->
+    <script>
+        (function() {
+            // TODO: Implement mobile menu toggle functionality
+            // TODO: Add post interaction handlers (like, bookmark, share)
+            // TODO: Implement search functionality
+            // TODO: Add real-time notification system
+            // TODO: Implement user authentication system
+            
+            // Simple hover effects for board rows
+            document.addEventListener('DOMContentLoaded', function() {
+                const boardRows = document.querySelectorAll('.board-row');
+                boardRows.forEach(row => {
+                    row.addEventListener('mouseenter', function() {
+                        this.style.backgroundColor = 'var(--accent)';
+                    });
+                    row.addEventListener('mouseleave', function() {
+                        this.style.backgroundColor = '';
+                    });
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
